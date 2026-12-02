@@ -99,3 +99,75 @@ bash scripts/teacher_rapidhand.sh 0 +object=block_corner_60mm \
 `/tmp/rapidhand_lowpoly_validation/`，正式模型未覆盖。
 当前验证环境没有可访问的 GPU，因此尚未验证 GPU 长训显存变化、GUI 或
 相机画面。新增资产需通过对应 GPU 对照后才能判断是否缓解显存上涨。
+
+## 附件合并与全部碰撞网格简化
+
+`urdf/vision_hand_merged_collision.urdf` 是独立的新变体，直接从原始
+`vision_hand.urdf` 生成，不继承前一版的盒体近似。15 个 tactile 和 5 个
+camera 固定叶节点合入各自父 link，最终为 **21 个 link、20 个可动关节、
+21 个碰撞几何**。新碰撞文件全部位于 `meshes/collision_merged/`，每个
+保留 link 对应一个低顶点凸包；原始 41 个碰撞网格均参与了生成。
+
+20 个可动关节的原始 XML 块逐字保留，包括名称、顺序、parent/child、
+origin、axis、limit。20 个附件固定关节被移除，其固定变换应用到父 link
+内的几何和惯量，并保存在 `collision_merged_report.json` 的 `merged_frames`
+中供后续消费者使用。父 link 坐标系没有重定义。全部 41 份 visual 继续
+使用原 STL；附件 visual 移入父 link，直接保留原 fixed joint 的 XYZ/RPY
+字符串，不把原始近似角度改写成精确的 pi 或 pi/2。
+
+每个组合 link 的质量、质心和惯量由原始 URDF 通过刚体坐标变换及平行轴
+定理合并，不按简化网格重新估算。总质量仍为约 4.76259066756637 kg，
+也保留了原文件中较大的 MCPF 质量值。
+
+全部碰撞合计从 **212,085 个三角面降为 2,276 个**。每个新凸包最多 64 个
+顶点，共面多边形最多 32 个顶点。相对于父 link 内各原始部件的组合凸包，
+测得最大向内近似误差为 0.866 mm。不过，一个凸包会填充部件间的凹槽：
+新表面到原部件凸包并集的采样最大距离约 1.548 mm，该采样值不是全局误差
+上界。因此关节/运动学保持一致，不代表碰撞响应与原始资产完全相同，也
+不能从 STL 面数直接推算长期训练的显存节省。
+
+重建及独立离线验证：
+
+```bash
+python scripts/build_rapidhand_merged_collision.py
+python scripts/build_rapidhand_merged_collision.py --check
+python scripts/check_rapidhand_merged_collision.py \
+  --output assets/rapidhand/collision_merged_validation.json
+```
+
+生成器仅写独立的新变体；`--check` 在内存中重建并核对字节，不修改资产。
+独立验证器不读取生成报告，而是直接比较原始与新 URDF。2026-11-10 的
+检查通过：20 个可动 joint XML 一致；零姿态和 200 个随机姿态中，4,221 次
+保留 link 位姿与 8,241 次 visual 世界位姿比较误差均为 0；整手质量、COM
+和惯量误差均在双精度舍入范围内。结果保存在
+`collision_merged_validation.json`。
+
+同日 RTX 4080 的 GPU PhysX/离屏渲染导入检查也通过：原始/新资产的
+20 个导入 DOF 顺序、限位、速度和力矩限制一致，保留 link 的最大位置差
+约 2.17e-7 m、旋转差约 3.75e-7 rad。7 个姿态、2 个视角的外观轮廓 IoU
+最低为 0.999974，所有合入父 link 的 visual 均显示完整。该检查使用 CPU
+state API pipeline，未验证训练的 GPU tensor pipeline。对比图为
+`collision_merged_preview.png`（左原始外观、中合并外观、右新碰撞体）。
+
+开启同样自碰撞过滤和 PD 参数的 120 步对照全部保持有限值，但并非
+稳定性验收：clipped 零姿态中，原始/合并资产最大关节目标偏差分别约
+0.363/1.502 rad；YAML 默认预弯曲姿态中分别约 1.193/1.200 rad。
+因此不能宣称合并几何没有新增接触影响，也没有验证训练稳定性或显存
+收益。完整导入与短时自碰撞结果保存在 `collision_merged_gym_validation.json`。
+
+本次仅生成并验证资产，**没有适配现有训练、回放或采集入口**。这些入口
+仍要求 15 个独立 tactile body，并以独立 camera body 定义指尖参考点和
+相机挂载。新 URDF 不再提供这些 body，因此不能只替换 `handAssetFile`
+就直接运行。后续适配需要显式处理触觉缺失，并通过报告中的固定变换恢复
+相机及指尖参考坐标；不能把父 link 的总接触力冒充独立触觉读数。
+
+在图形桌面的项目目录中，可独立预览合并版 URDF：
+
+```bash
+conda activate robosyn
+python scripts/preview_rapidhand_urdf.py
+```
+
+按 `R` 恢复初始视角，`Q` 或 `Esc` 退出。
+这是静态资产预览，不执行物理步进或训练。默认加载合并版，也可通过
+`--asset-file urdf/vision_hand.urdf` 对比原始资产。

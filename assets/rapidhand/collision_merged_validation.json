@@ -1,0 +1,717 @@
+{
+  "passed": true,
+  "source": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/urdf/vision_hand.urdf",
+  "asset": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/urdf/vision_hand_merged_collision.urdf",
+  "source_sha256": "2086166e360ba9b971db1611bfdd8c030c288247bbfc234866a4b92d395bddc8",
+  "asset_sha256": "3114dcec257d85cbfb9314d51e56a5fee623790f9e78d6b2c00d5c51650619e0",
+  "absolute_tolerance": 1e-11,
+  "random_seed": 20261110,
+  "poses_checked": 201,
+  "random_poses_within_limits": 200,
+  "zero_pose_checked": true,
+  "movable_joint_raw_xml_unchanged": true,
+  "movable_joint_attribute_strings_unchanged": true,
+  "movable_joint_order": [
+    "TF",
+    "TS",
+    "TP",
+    "TD",
+    "IF",
+    "IS",
+    "IP",
+    "ID",
+    "MF",
+    "MS",
+    "MP",
+    "MD",
+    "RF",
+    "RS",
+    "RP",
+    "RD",
+    "LF",
+    "LS",
+    "LP",
+    "LD"
+  ],
+  "source_links": 41,
+  "merged_links": 21,
+  "removed_fixed_joints": 20,
+  "merged_attachment_links": 20,
+  "receiving_parent_links": 14,
+  "retained_visuals": 41,
+  "collision_mesh_files": 21,
+  "source_mass_kg": 4.76259066756637,
+  "merged_mass_kg": 4.7625906675663705,
+  "maximum_absolute_errors": {
+    "source_visual_identity_origin": 0.0,
+    "group_local_mass": 0.0,
+    "group_local_com": 0.0,
+    "group_local_inertia_com": 2.202285662861181e-20,
+    "group_local_inertia_origin": 2.0328790734103208e-20,
+    "source_expected_mass": 0.0,
+    "total_mass": 8.881784197001252e-16,
+    "retained_link_fk": 0.0,
+    "visual_world_transform": 0.0,
+    "group_world_mass": 0.0,
+    "group_world_com": 1.1102230246251565e-16,
+    "group_world_inertia_com": 1.3078188705606397e-18,
+    "group_world_inertia_origin": 8.673617379884035e-19,
+    "whole_hand_world_mass": 8.881784197001252e-16,
+    "whole_hand_world_com": 9.71445146547012e-17,
+    "whole_hand_world_inertia_com": 1.1102230246251565e-16,
+    "whole_hand_world_inertia_origin": 5.551115123125783e-17
+  },
+  "comparison_counts": {
+    "source_visual_identity_origin": 41,
+    "group_local_mass": 21,
+    "group_local_com": 21,
+    "group_local_inertia_com": 21,
+    "group_local_inertia_origin": 21,
+    "source_expected_mass": 1,
+    "total_mass": 1,
+    "retained_link_fk": 4221,
+    "visual_world_transform": 8241,
+    "group_world_mass": 4221,
+    "group_world_com": 4221,
+    "group_world_inertia_com": 4221,
+    "group_world_inertia_origin": 4221,
+    "whole_hand_world_mass": 201,
+    "whole_hand_world_com": 201,
+    "whole_hand_world_inertia_com": 201,
+    "whole_hand_world_inertia_origin": 201
+  },
+  "mass_groups": {
+    "BASE": {
+      "members": [
+        "BASE"
+      ],
+      "mass": 0.3661552578116,
+      "com": [
+        0.000965351576364903,
+        0.00188350285132324,
+        0.0592475503813128
+      ]
+    },
+    "TMCPF": {
+      "members": [
+        "TMCPF"
+      ],
+      "mass": 0.00403111186793774,
+      "com": [
+        -8.94485140210538e-08,
+        -0.00651772632754086,
+        0.00979641891039229
+      ]
+    },
+    "TMCPS": {
+      "members": [
+        "TMCPS"
+      ],
+      "mass": 0.0106268686560954,
+      "com": [
+        0.00103849116596672,
+        -1.64329802196383e-07,
+        -0.0033155185546938104
+      ]
+    },
+    "TPIP": {
+      "members": [
+        "TPIP",
+        "TPIP_TACTILE"
+      ],
+      "mass": 0.0288595580848552,
+      "com": [
+        0.0008204619850805815,
+        -0.00030588448009028526,
+        0.013786934575571307
+      ]
+    },
+    "TDIP": {
+      "members": [
+        "TDIP",
+        "TDIP_TACTILE_DOWN",
+        "TDIP_TACTILE_UP",
+        "TDIP_CAMERA"
+      ],
+      "mass": 0.05161568967720594,
+      "com": [
+        0.0005124325107757049,
+        -0.0017630173749577536,
+        0.018401700610095658
+      ]
+    },
+    "IMCPF": {
+      "members": [
+        "IMCPF"
+      ],
+      "mass": 0.993781032617239,
+      "com": [
+        -0.0444602302322914,
+        0.00378823759442758,
+        -0.0192437761762983
+      ]
+    },
+    "IMCPS": {
+      "members": [
+        "IMCPS",
+        "IMCPS_TACTILE"
+      ],
+      "mass": 0.03143956176292569,
+      "com": [
+        0.0003493392339754081,
+        0.0007171194073017028,
+        0.036687470084592035
+      ]
+    },
+    "IPIP": {
+      "members": [
+        "IPIP",
+        "IPIP_TACTILE"
+      ],
+      "mass": 0.028666442467988988,
+      "com": [
+        0.0008411508292811382,
+        -0.000144491550991351,
+        0.03193472844628726
+      ]
+    },
+    "IDIP": {
+      "members": [
+        "IDIP",
+        "IDIP_TACTILE",
+        "IDIP_CAMERA"
+      ],
+      "mass": 0.01762206595180062,
+      "com": [
+        0.0006545804630594892,
+        -0.0034311525982100217,
+        0.025416734283841856
+      ]
+    },
+    "MMCPF": {
+      "members": [
+        "MMCPF"
+      ],
+      "mass": 0.993781032617239,
+      "com": [
+        -0.00846023023229137,
+        0.00378823759442759,
+        -0.0192437761762983
+      ]
+    },
+    "MMCPS": {
+      "members": [
+        "MMCPS",
+        "MMCPS_TACTILE"
+      ],
+      "mass": 0.03143956176292579,
+      "com": [
+        0.00034933923397625596,
+        0.0007171194073017714,
+        0.03668747008459213
+      ]
+    },
+    "MPIP": {
+      "members": [
+        "MPIP",
+        "MPIP_TACTILE"
+      ],
+      "mass": 0.04393221273569659,
+      "com": [
+        0.0007988625251686332,
+        -9.265174798919493e-05,
+        0.03448906972967697
+      ]
+    },
+    "MDIP": {
+      "members": [
+        "MDIP",
+        "MDIP_TACTILE",
+        "MDIP_CAMERA"
+      ],
+      "mass": 0.01762206595180062,
+      "com": [
+        0.0006545804630596819,
+        -0.003431152598210025,
+        0.025416734283841943
+      ]
+    },
+    "RMCPF": {
+      "members": [
+        "RMCPF"
+      ],
+      "mass": 0.993781032617239,
+      "com": [
+        0.0275397697677111,
+        0.00378823759442742,
+        -0.0192437761762983
+      ]
+    },
+    "RMCPS": {
+      "members": [
+        "RMCPS",
+        "RMCPS_TACTILE"
+      ],
+      "mass": 0.031439561762925804,
+      "com": [
+        0.0003493409397502717,
+        0.0007171194073017581,
+        0.03668747008459213
+      ]
+    },
+    "RPIP": {
+      "members": [
+        "RPIP",
+        "RPIP_TACTILE"
+      ],
+      "mass": 0.02866644246856509,
+      "com": [
+        0.0008411508290830627,
+        -0.0001444915507858006,
+        0.03193472844625252
+      ]
+    },
+    "RDIP": {
+      "members": [
+        "RDIP",
+        "RDIP_TACTILE",
+        "RDIP_CAMERA"
+      ],
+      "mass": 0.017622065951800634,
+      "com": [
+        0.0006545804630592868,
+        -0.003431152598209971,
+        0.025416734283841984
+      ]
+    },
+    "LMCPF": {
+      "members": [
+        "LMCPF"
+      ],
+      "mass": 0.993781032617238,
+      "com": [
+        0.0675397669066856,
+        0.00378823616391562,
+        0.000756218101656075
+      ]
+    },
+    "LMCPS": {
+      "members": [
+        "LMCPS",
+        "LMCPS_TACTILE"
+      ],
+      "mass": 0.031439561762925804,
+      "com": [
+        0.00034933923397560945,
+        0.0007171194073018344,
+        0.03668747008459194
+      ]
+    },
+    "LPIP": {
+      "members": [
+        "LPIP",
+        "LPIP_TACTILE"
+      ],
+      "mass": 0.0286664424685651,
+      "com": [
+        0.0008411526998691737,
+        -0.00014449155078575816,
+        0.03193472844625241
+      ]
+    },
+    "LDIP": {
+      "members": [
+        "LDIP",
+        "LDIP_TACTILE",
+        "LDIP_CAMERA"
+      ],
+      "mass": 0.01762206595180063,
+      "com": [
+        0.0006545804630595797,
+        -0.0034311525982100737,
+        0.02541673428384194
+      ]
+    }
+  },
+  "collision_geometry": [
+    {
+      "link": "BASE",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/BASE.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.07099999487400055,
+          -0.03750000149011612,
+          -0.004500001203268766
+        ],
+        [
+          0.08340000361204147,
+          0.033500004559755325,
+          0.14550000429153442
+        ]
+      ]
+    },
+    {
+      "link": "TMCPF",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/TMCPF.stl",
+      "triangles": 108,
+      "unique_vertices": 56,
+      "bounds": [
+        [
+          -0.017500000074505806,
+          -0.013000000268220901,
+          -0.007972675375640392
+        ],
+        [
+          0.017500000074505806,
+          0.013000000268220901,
+          0.026000002399086952
+        ]
+      ]
+    },
+    {
+      "link": "TMCPS",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/TMCPS.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.012500000186264515,
+          -0.023999998345971107
+        ],
+        [
+          0.017500000074505806,
+          0.012500000186264515,
+          0.027499999850988388
+        ]
+      ]
+    },
+    {
+      "link": "TPIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/TPIP.stl",
+      "triangles": 118,
+      "unique_vertices": 61,
+      "bounds": [
+        [
+          -0.014499999582767487,
+          -0.015000083483755589,
+          -0.012500002980232239
+        ],
+        [
+          0.017500000074505806,
+          0.024500001221895218,
+          0.05650000274181366
+        ]
+      ]
+    },
+    {
+      "link": "TDIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/TDIP.stl",
+      "triangles": 90,
+      "unique_vertices": 47,
+      "bounds": [
+        [
+          -0.015100089833140373,
+          -0.015228082425892353,
+          -0.009582214057445526
+        ],
+        [
+          0.015200001187622547,
+          0.011038713157176971,
+          0.06189676374197006
+        ]
+      ]
+    },
+    {
+      "link": "IMCPF",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/IMCPF.stl",
+      "triangles": 66,
+      "unique_vertices": 35,
+      "bounds": [
+        [
+          -0.017500000074505806,
+          -0.013000000268220901,
+          -0.0035000001080334187
+        ],
+        [
+          0.017500000074505806,
+          0.013000000268220901,
+          0.0035000001080334187
+        ]
+      ]
+    },
+    {
+      "link": "IMCPS",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/IMCPS.stl",
+      "triangles": 120,
+      "unique_vertices": 62,
+      "bounds": [
+        [
+          -0.014499999582767487,
+          -0.015000083483755589,
+          -0.00800000037997961
+        ],
+        [
+          0.014500000514090061,
+          0.024000000208616257,
+          0.061500001698732376
+        ]
+      ]
+    },
+    {
+      "link": "IPIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/IPIP.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.015000083483755589,
+          -0.010000001639127731
+        ],
+        [
+          0.017500000074505806,
+          0.019500000402331352,
+          0.05730000138282776
+        ]
+      ]
+    },
+    {
+      "link": "IDIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/IDIP.stl",
+      "triangles": 118,
+      "unique_vertices": 61,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.01492508314549923,
+          -0.009074593894183636
+        ],
+        [
+          0.017500000074505806,
+          0.010061128064990044,
+          0.04976743087172508
+        ]
+      ]
+    },
+    {
+      "link": "MMCPF",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/MMCPF.stl",
+      "triangles": 66,
+      "unique_vertices": 35,
+      "bounds": [
+        [
+          -0.017500000074505806,
+          -0.013000000268220901,
+          -0.0035000001080334187
+        ],
+        [
+          0.017500000074505806,
+          0.013000000268220901,
+          0.0035000001080334187
+        ]
+      ]
+    },
+    {
+      "link": "MMCPS",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/MMCPS.stl",
+      "triangles": 120,
+      "unique_vertices": 62,
+      "bounds": [
+        [
+          -0.014499999582767487,
+          -0.015000083483755589,
+          -0.00800000037997961
+        ],
+        [
+          0.014500000514090061,
+          0.024000000208616257,
+          0.061500001698732376
+        ]
+      ]
+    },
+    {
+      "link": "MPIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/MPIP.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.015000083483755589,
+          -0.010000001639127731
+        ],
+        [
+          0.017500000074505806,
+          0.019500000402331352,
+          0.05730000138282776
+        ]
+      ]
+    },
+    {
+      "link": "MDIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/MDIP.stl",
+      "triangles": 118,
+      "unique_vertices": 61,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.01492508314549923,
+          -0.009074593894183636
+        ],
+        [
+          0.017500000074505806,
+          0.010061128064990044,
+          0.04976743087172508
+        ]
+      ]
+    },
+    {
+      "link": "RMCPF",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/RMCPF.stl",
+      "triangles": 66,
+      "unique_vertices": 35,
+      "bounds": [
+        [
+          -0.017500000074505806,
+          -0.013000000268220901,
+          -0.0035000001080334187
+        ],
+        [
+          0.017500000074505806,
+          0.013000000268220901,
+          0.0035000001080334187
+        ]
+      ]
+    },
+    {
+      "link": "RMCPS",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/RMCPS.stl",
+      "triangles": 120,
+      "unique_vertices": 62,
+      "bounds": [
+        [
+          -0.014499999582767487,
+          -0.015000083483755589,
+          -0.00800000037997961
+        ],
+        [
+          0.014500000514090061,
+          0.024000000208616257,
+          0.061500001698732376
+        ]
+      ]
+    },
+    {
+      "link": "RPIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/RPIP.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.015000083483755589,
+          -0.010000001639127731
+        ],
+        [
+          0.017500000074505806,
+          0.019500000402331352,
+          0.05730000138282776
+        ]
+      ]
+    },
+    {
+      "link": "RDIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/RDIP.stl",
+      "triangles": 118,
+      "unique_vertices": 61,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.01492508314549923,
+          -0.009074593894183636
+        ],
+        [
+          0.017500000074505806,
+          0.010061128064990044,
+          0.04976743087172508
+        ]
+      ]
+    },
+    {
+      "link": "LMCPF",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/LMCPF.stl",
+      "triangles": 66,
+      "unique_vertices": 35,
+      "bounds": [
+        [
+          -0.017500000074505806,
+          -0.013000000268220901,
+          -0.0035000001080334187
+        ],
+        [
+          0.017500000074505806,
+          0.013000000268220901,
+          0.0035000001080334187
+        ]
+      ]
+    },
+    {
+      "link": "LMCPS",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/LMCPS.stl",
+      "triangles": 120,
+      "unique_vertices": 62,
+      "bounds": [
+        [
+          -0.014499999582767487,
+          -0.015000083483755589,
+          -0.00800000037997961
+        ],
+        [
+          0.014500000514090061,
+          0.024000000208616257,
+          0.061500001698732376
+        ]
+      ]
+    },
+    {
+      "link": "LPIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/LPIP.stl",
+      "triangles": 124,
+      "unique_vertices": 64,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.015000083483755589,
+          -0.010000001639127731
+        ],
+        [
+          0.017500000074505806,
+          0.019500000402331352,
+          0.05730000138282776
+        ]
+      ]
+    },
+    {
+      "link": "LDIP",
+      "file": "/media/steve/45f88f22-d078-4670-b930-26e47355b5ff/code/in-hand-rotation/assets/rapidhand/meshes/collision_merged/LDIP.stl",
+      "triangles": 118,
+      "unique_vertices": 61,
+      "bounds": [
+        [
+          -0.015799999237060547,
+          -0.01492508314549923,
+          -0.009074593894183636
+        ],
+        [
+          0.017500000074505806,
+          0.010061128064990044,
+          0.04976743087172508
+        ]
+      ]
+    }
+  ],
+  "scope": "Offline URDF, geometry loading, kinematics, and inertia equivalence; no simulator run or collision-approximation accuracy claim."
+}

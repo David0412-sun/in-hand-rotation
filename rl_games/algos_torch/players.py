@@ -9,6 +9,7 @@ import numpy as np
 import pickle
 import pickle_utils
 import time
+import itertools
 
 def rescale_actions(low, high, action):
     d = (high - low) / 2.0
@@ -162,7 +163,7 @@ class PpoPlayerContinuous(BasePlayer):
 
         n_object = self.env.num_training_objects
         object_count_dict = {'game_count': np.zeros(n_object), 'reward_sum': np.zeros(n_object), 'step_sum': np.zeros(n_object)}
-        n_games = 500
+        # Honor player.games_num supplied by the replay command.
         print(n_games, self.max_steps, self.n_game_life)
 
         for game_idx in range(n_games):
@@ -186,7 +187,11 @@ class PpoPlayerContinuous(BasePlayer):
             open_loop_trajectories_done = []
             open_loop_trajectories_state = []
 
-            for n in range(self.max_steps):
+            # Interactive goals keep the current physical state until the user
+            # exits or a real safety termination occurs, even beyond max_steps.
+            steps_iter = (itertools.count() if getattr(self.env, "goal_interactive_enabled", False)
+                          else range(self.max_steps))
+            for n in steps_iter:
                 if has_masks:
                     masks = self.env.get_action_mask()
                     action = self.get_masked_action(

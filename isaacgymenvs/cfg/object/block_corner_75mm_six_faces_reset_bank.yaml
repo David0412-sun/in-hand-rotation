@@ -1,0 +1,34 @@
+# @package _global_
+# Warm-start teacher with verified static grasp resets. Use warm_start=... once;
+# checkpoint=... subsequently resumes this new run including its optimizer/epoch.
+defaults:
+  - block_corner_75mm_six_faces_random_reward
+  - _self_
+
+task:
+  camera:
+    enabled: False
+  dataset:
+    enabled: False
+    output_dir: datasets/rapidhand/block_corner_75mm_reset_bank
+  env:
+    numEnvs: 8192
+    graspReset:
+      mode: bank
+      path: datasets/grasp_banks/block_corner_75mm_train_verified.npz
+      probability: 0.3
+  sim:
+    physx:
+      max_gpu_contact_pairs: 4194304
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/block_corner_75mm_six_faces_reset_bank
+      max_epochs: ${resolve_default:6000,${....max_iterations}}
+      learning_rate: 0.00005
+      entropy_coef: 0.001
+      minibatch_size: 16384
+      central_value_config:
+        learning_rate: 0.0002
+        minibatch_size: 16384

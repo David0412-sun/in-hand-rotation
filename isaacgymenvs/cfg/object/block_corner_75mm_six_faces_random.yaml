@@ -1,0 +1,20 @@
+# @package _global_
+# Random next-face goals, with the same 75 mm object and six-face rewards.
+# Keep both recordings and teacher weights separate from nearest-face training.
+defaults:
+  - block_corner_75mm_six_faces
+  - _self_
+
+task:
+  env:
+    sixFace:
+      target_selection: random_unvisited
+      # null follows the resolved global seed; set an integer to fix only goals.
+      target_seed: null
+  dataset:
+    output_dir: datasets/rapidhand/block_corner_75mm_six_faces_random
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/block_corner_75mm_six_faces_random

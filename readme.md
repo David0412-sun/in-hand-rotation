@@ -483,6 +483,15 @@ RapidHand defaults to `task.viewerRenderCollision=False` so the Viewer displays
 visual meshes and their texture. Setting it to `True` displays collision geometry
 for inspection; this flag only changes drawing, not collision simulation.
 
+RapidHand also defaults to `task.blackGround=True`: a black visual-only cover
+hides the checkerboard in the Viewer and selected camera environments. The
+original collision plane and its physical parameters are unchanged. The cover
+has no collision shapes or DOFs, stays outside the hand/object aggregates, and
+is skipped entirely during headless training without cameras. It affects newly
+rendered RGB frames; existing datasets are unchanged. Set `task.blackGround=False`
+to restore the checkerboard. Collision-geometry inspection does not show this
+visual-only cover.
+
 To replay an older 85 mm checkpoint under its original reward/reset settings,
 append `task.env.rotationRewardMode=angular_velocity
 task.env.rotationStallForwardOnly=False task.env.rotationStallMinAngleDeg=5`.
@@ -957,6 +966,75 @@ episode 成功率表示结束前是否完成过至少一圈。`stable` 只作为
 `initial_face_pending`（仅真实 reset 后尚未登记首面时为 1）。
 目标切换前后的状态分别保存，终止帧在自动重置前保存；其他任务的数据格式保持不变。
 
+#### 75 mm 随机六面采集
+
+`+object=block_corner_75mm_six_faces_random` 复用 75 mm 截角方块及原有六面奖励，
+将 `task.env.sixFace.target_selection` 设为 `random_unvisited`。每个 episode 的首面仍选择
+当前最接近相机的面；成功展示后，下一目标从本圈尚未完成的面中均匀随机抽取。
+目标未完成时不会每帧重抽。完成六面才清空覆盖记录，下一圈不能立刻重复刚完成的面，
+但随后仍必须展示全部六面。这里随机的是目标，不会直接修改物体姿态或逐帧重设纹理。
+原六面配置默认仍为 `nearest`，保持旧模型回放行为。
+
+用现有六面教师先采 500 步检查其是否能跟随随机目标：
+
+```bash
+conda activate robosyn
+bash scripts/collect_rapidhand.sh 0 +object=block_corner_75mm_six_faces_random \
+  checkpoint=runs/rapidhand/block_corner_75mm_six_faces_cycle/set_obj6_block_corner/six-faces/nn/set_obj6_block_corner_six_faces.pth \
+  seed=121 task.dataset.max_samples=500
+```
+
+新数据独立保存至 `datasets/rapidhand/block_corner_75mm_six_faces_random/<时间目录>/`。
+更换 `seed` 会改变目标抽样和仿真随机初始化；若只想改变目标抽样，可另设
+`task.env.sixFace.target_seed=122`。目标抽样使用独立随机数生成器，不消耗策略/物理随机流；
+其可复现性依赖相同 seed、设备、环境数量及 update/reset 调用历史，GPU 物理轨迹本身仍可能不完全确定。
+`metadata.json` 记录目标选择模式及实际目标种子，HDF5 原有 `six_face/goal_face_before`、
+`goal_face_after`、`presented` 和 `completed` 可用于核查目标转换、实际展示和完整六面循环。
+
+策略/价值输入仍为 261/157 维，已有六面 checkpoint 可加载；但旧教师主要学习最近面切换，
+随机目标包含它可能没练过的反向及对面翻转，不能仅靠随机目标保证真实运动和图像覆盖。
+先查看完整圈数、掉落/停滞率和实际图像；必要时在这个新配置下续训教师，再正式采集。
+使用新配置训练时，输出为
+`runs/rapidhand/block_corner_75mm_six_faces_random/set_obj6_block_corner/six-faces/nn/`。
+例如从第 3862 轮最佳六面教师追加 500 轮（总轮次为 4362）：
+
+```bash
+bash scripts/teacher_rapidhand.sh 0 +object=block_corner_75mm_six_faces_random \
+  task.env.numEnvs=8192 max_iterations=4362 \
+  checkpoint=runs/rapidhand/block_corner_75mm_six_faces_cycle/set_obj6_block_corner/six-faces/nn/set_obj6_block_corner_six_faces.pth
+```
+
+续训后采集应改用新目录的最佳 checkpoint。多相机合成模型逐帧处理同步样本，随机目标的价值
+在于增加实际姿态、换面路径、抓姿及遮挡组合；仅打乱文件顺序不会增加这些信息。
+
+2026-11-09 验证：13 项目标调度测试通过；原教师、seed=121 的 GPU 短采集提交了
+500 个有限且同步的样本，目标前后标签和覆盖状态一致。7 个 episode 中出现 9 次展示成功
+（其中 7 次为初始面），完整六面循环为 0，停滞重置 6 次。这批试采只用于检查实现，
+保存在 `/tmp/rapidhand_sixface_random_validation/`，不作为已经满足覆盖要求的正式数据。
+因此当前推荐先续训教师，而不是直接将旧教师的大规模随机目标试采混入视觉模型训练集。
+
+#### 随机六面：增强接近奖励、延长换抓时间
+
+使用 `+object=block_corner_75mm_six_faces_random_reward` 选择独立的新奖励配置。
+它在随机六面任务上仅修改 `progress_scale: 2 → 4`、`stall_seconds: 3 → 6`、
+`target_timeout_seconds: 12 → 20`。保留 2 秒初始缓冲、15° 展示判定、每面 +5、
+每圈 +10、掉落 -15，以及原有位置约束、PPO 参数和 75 mm 物体。
+无进展时最早约 8 秒触发停滞；目标切换不产生虚假进度奖励。
+
+从头训练新奖励任务，使用 8192 个环境、4000 轮：
+
+```bash
+conda activate robosyn
+bash scripts/teacher_rapidhand.sh 0 +object=block_corner_75mm_six_faces_random_reward \
+  task.env.numEnvs=8192 max_iterations=4000
+```
+
+此命令的 `checkpoint` 为空，`load_checkpoint=False`，从随机初始化的网络开始训练。
+新模型保存在
+`runs/rapidhand/block_corner_75mm_six_faces_random_reward/set_obj6_block_corner/six-faces/nn/`；
+使用同一配置采集时，输出为 `datasets/rapidhand/block_corner_75mm_six_faces_random_reward/`。
+应按完成六面成功率、各换面路径成功率和停滞率评估；奖励系数已改变，不直接比较旧 reward。
+
 ### Student Policy Training
 We provide an implementation of behavior cloning here. You may also implement your own method of distillation with the task environment we provide. 
 
@@ -1014,4 +1092,80 @@ Please cite this work as:
       journal        = {Robotics: Science and Systems},
       year           = {2023},
 }
+```
+
+## Verified grasp resets and PPO warm-start
+
+`+object=block_corner_75mm_six_faces_reset_bank` keeps the six-face observations
+and action layout, and uses a verified static grasp bank for 30% of episode
+resets. `task.env.graspReset.mode=original` restores the legacy initializer;
+`task.env.graspReset.probability=0.7` changes the bank fraction. No additional
+independent joint/pose noise is applied to a bank pair. The original fixed hold
+centre remains the reward reference.
+
+The prepared bank `datasets/grasp_banks/block_corner_75mm_train_verified.npz`
+contains 233 states selected from the original black-background **training**
+split only. The 256 SO(3)-spread candidates were held with frozen targets for
+30 control steps, then reset at zero velocity and held for another 30 steps.
+233 passed: during retest translation drift <=5 mm, rotation drift <=10 degrees,
+centre distance <=20 mm, with finite states and bounded terminal speeds. These
+are short static validation checks, not guarantees of long-horizon policy
+success. Tiny recorded soft-limit overshoots <=0.001 rad are clamped before
+validation, and the clamped configuration itself is tested. The NPZ contains
+source run/row IDs, schema, CAD/hand hashes, physical settings and the validation
+report. Candidate NPZ files are deliberately rejected by the training loader.
+
+To rebuild a bank from a recorded dataset:
+
+```bash
+python isaacgymenvs/utils/grasp_state_bank.py build-candidates \
+  --data-root datasets/rapidhand/block_corner_75mm_random_black_50000/20261111T091232_795785Z_b4ed6853 \
+  --sample-indices ../multi_camera_transfer/outputs/pose_geometry_black_50k_20261112T090110Z_0aba73/splits.json \
+  --split train --max-candidates 256 \
+  --output datasets/grasp_banks/new_candidates.npz
+python scripts/validate_grasp_bank.py \
+  --candidates datasets/grasp_banks/new_candidates.npz \
+  --output datasets/grasp_banks/new_verified.npz --num-envs 64
+```
+
+Start **6000 new PPO epochs** with 8192 environments:
+
+```bash
+conda activate robosyn
+RUN_NAME="reset_bank_8192_6000_$(date +%Y%m%d_%H%M%S)"
+mkdir -p runs/training_logs
+set -o pipefail
+bash scripts/teacher_rapidhand.sh 0 \
+  +object=block_corner_75mm_six_faces_reset_bank \
+  warm_start=runs/rapidhand/block_corner_75mm_six_faces_random_reward/set_obj6_block_corner/six-faces/nn/set_obj6_block_corner_six_faces.pth \
+  task.env.numEnvs=8192 max_iterations=6000 seed=20261113 \
+  task.env.sixFace.target_seed=20261113 \
+  headless=True force_render=False \
+  task.camera.enabled=False task.dataset.enabled=False \
+  train.params.config.train_dir="runs/rapidhand/${RUN_NAME}" \
+  2>&1 | tee "runs/training_logs/${RUN_NAME}.log"
+```
+
+`warm_start` initializes the policy, central critic and their normalization
+buffers from the teacher; counters start at zero and the configured fresh
+optimizers/LRs are used from the first update. The preset uses policy LR 5e-5,
+critic LR 2e-4, entropy coefficient .001, horizon16 and minibatch16384 for both
+networks. Actor261/critic157/action20 dimensions remain compatible. A positive
+entropy coefficient is an exploration experiment, not a uniform-SO(3) guarantee.
+
+Checkpoints and TensorBoard logs are under
+`runs/rapidhand/$RUN_NAME/set_obj6_block_corner/six-faces/`. To continue an
+interrupted new run, use `checkpoint=<new checkpoint>` instead of `warm_start`;
+`max_iterations` then means the total target epoch count, including restored
+epochs. The two loading modes are mutually exclusive. Training does not record
+RGB. Collection can use this preset with cameras/dataset explicitly enabled;
+its metadata then includes the bank hash/source row map and each sample's
+`index/grasp_state_id` (-1 means the original initializer). Group repeated bank
+starts together when splitting later pose-estimation datasets.
+
+CPU regression checks (no simulator required):
+
+```bash
+python tests/test_grasp_state.py
+python tests/test_checkpoint_transfer.py
 ```

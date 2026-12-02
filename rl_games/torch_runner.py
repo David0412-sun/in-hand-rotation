@@ -21,8 +21,19 @@ from rl_games.algos_torch import sac_agent
 import rl_games.networks
 
 def _restore(agent, args):
-    if 'checkpoint' in args and args['checkpoint'] is not None and args['checkpoint'] !='':
-        agent.restore(args['checkpoint'])
+    checkpoint = args.get('checkpoint')
+    warm_start = args.get('warm_start')
+    if checkpoint and warm_start:
+        raise ValueError('checkpoint and warm_start are mutually exclusive')
+    if warm_start:
+        if args.get('play', False):
+            raise ValueError('warm_start is training-only; use checkpoint for policy replay')
+        initialize = getattr(agent, 'warm_start', None)
+        if not callable(initialize):
+            raise ValueError('This algorithm does not support weight-only warm_start')
+        initialize(warm_start)
+    elif checkpoint:
+        agent.restore(checkpoint)
 
 def _override_sigma(agent, args):
     if 'sigma' in args and args['sigma'] is not None:
@@ -104,6 +115,8 @@ class Runner:
         agent.train()
 
     def run_play(self, args):
+        if args.get('warm_start'):
+            raise ValueError('warm_start is training-only; use checkpoint for policy replay')
         print('Started to play')
         if self.player is None:
             self.player = self.create_player()

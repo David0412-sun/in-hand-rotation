@@ -75,6 +75,34 @@ class A2CAgent(a2c_common.ContinuousA2CBase):
         checkpoint = torch_ext.load_checkpoint(fn)
         self.set_full_state_weights(checkpoint, mode)
 
+    def warm_start(self, fn):
+        """Initialize a fresh PPO run from compatible model/normalizer weights.
+
+        Do not use set_full_state_weights/set_stats_weights here: full restore
+        also loads optimizer, scaler, counters, old rewards and environment.
+        Normalizer buffers are included in the strict model state dictionaries.
+        """
+        if self.epoch_num != 0 or self.frame != 0 or self.optimizer.state:
+            raise RuntimeError('warm_start requires a newly initialized agent with fresh counters and optimizer')
+        critic = self.central_value_net if self.has_central_value else None
+        if critic is not None and (critic.epoch_num != 0 or critic.frame != 0 or critic.optimizer.state):
+            raise RuntimeError('warm_start requires a newly initialized central critic and optimizer')
+        # Avoid allocating the discarded old optimizer on its saved GPU.
+        checkpoint = torch.load(fn, map_location='cpu')
+        if not isinstance(checkpoint, dict) or 'model' not in checkpoint:
+            raise ValueError('Warm-start checkpoint must contain a model state dictionary')
+        if critic is not None and 'assymetric_vf_nets' not in checkpoint:
+            raise ValueError('Warm-start checkpoint lacks the central critic required by this configuration')
+        try:
+            self.model.load_state_dict(checkpoint['model'], strict=True)
+            if critic is not None:
+                critic.load_state_dict(checkpoint['assymetric_vf_nets'], strict=True)
+        except (RuntimeError, TypeError) as error:
+            raise ValueError('Warm-start checkpoint is incompatible with the current policy/critic '
+                             'architecture and normalizers: ' + str(error)) from error
+        print('Warm-start weights loaded; new epoch/frame counters, optimizers, scaler, '
+              'learning rates and reward monitor are retained')
+
     def get_masked_action_values(self, obs, action_masks):
         assert False
 

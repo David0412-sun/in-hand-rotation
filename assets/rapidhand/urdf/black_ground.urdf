@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot name="black_ground">
+  <!-- Visual only: no collision geometry, joints, or changes to the real floor. -->
+  <link name="black_ground_visual">
+    <visual>
+      <geometry>
+        <mesh filename="../meshes/black_ground.obj"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+</robot>

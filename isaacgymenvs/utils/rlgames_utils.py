@@ -173,8 +173,20 @@ class RLGPUEnv(vecenv.IVecEnv):
     def reset_done(self):
         return self.env.reset_done()
 
+    def get_env_state(self):
+        getter = getattr(self.env, 'get_env_state', None)
+        return getter() if getter is not None else None
+
+    def set_env_state(self, state):
+        setter = getattr(self.env, 'set_env_state', None)
+        if setter is not None:
+            setter(state)
+
     def set_train_info(self, env_frames, algo):
         # rl-games already calls this at the start of each training epoch.
+        set_epoch = getattr(self.env, 'set_training_epoch', None)
+        if set_epoch is not None:
+            set_epoch(algo.epoch_num)
         before_epoch = getattr(algo.algo_observer, 'before_epoch', None)
         if before_epoch is not None:
             before_epoch(algo.epoch_num, env_frames)

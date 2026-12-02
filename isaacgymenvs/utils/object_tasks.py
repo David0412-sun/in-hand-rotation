@@ -50,13 +50,14 @@ def configure_output_directory(cfg, distillation=False):
         # A policy trained on a set does not belong to any one object.
         object_dir = os.path.join("_object_sets", str(env.objSet))
         model_name = str(env.objSet)
-    six_faces = env.get("rotationRewardMode", "") == "six_faces"
-    if six_faces and objects != ["set_obj6_block_corner"]:
-        raise ValueError("six_faces requires the single set_obj6_block_corner object")
-    task_dir = os.path.join(object_dir, "six-faces" if six_faces else axis + "-axis")
+    mode = env.get("rotationRewardMode", "")
+    face_goals = mode in ("six_faces", "face_twist", "goal_orientation")
+    if face_goals and objects != ["set_obj6_block_corner"]:
+        raise ValueError("{} requires the single set_obj6_block_corner object".format(mode))
+    task_dir = os.path.join(object_dir, mode.replace("_", "-") if face_goals else axis + "-axis")
 
     config = cfg.train.params.config
-    config.name = model_name + ("_six_faces" if six_faces else "_" + axis)
+    config.name = model_name + "_" + (mode if face_goals else axis)
     config.prefix = ""
     OmegaConf.update(config, "full_experiment_name", task_dir, force_add=True)
     output_dir = os.path.join(config.get("train_dir", "runs"), task_dir)

@@ -1,0 +1,46 @@
+# @package _global_
+# Privileged state teacher: one fixed SO(3) goal per episode in hand BASE.
+defaults:
+  - block_corner_75mm_six_faces_reset_bank
+  - _self_
+
+task:
+  camera:
+    enabled: False
+  dataset:
+    enabled: False
+    output_dir: datasets/rapidhand/block_corner_75mm_goal_orientation
+  env:
+    rotationRewardMode: goal_orientation
+    numObservations: 259
+    numStates: 155
+    episodeLength: 250
+    goalOrientation:
+      target_mode: random
+      target_quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+      target_seed: null
+      min_angle_deg: 15.0
+      max_angle_deg: 180.0
+      curriculum_enabled: True
+      curriculum_epochs: [1, 1001, 2001, 3001]
+      curriculum_max_angles_deg: [30.0, 60.0, 120.0, 180.0]
+      rotation_tolerance_deg: 10.0
+      position_tolerance: 0.015
+      max_linear_speed: 0.03
+      max_angular_speed: 0.4
+      hold_seconds: 0.5
+      target_timeout_seconds: 20.0
+      terminal_on_success: True
+      progress_scale: 4.0
+      hold_reward: 0.05
+      success_bonus: 10.0
+      timeout_penalty: -2.0
+      step_penalty: 0.01
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/block_corner_75mm_goal_orientation
+      # Select best only after all resets have reached the full SO(3) stage.
+      save_best_after: 3100
+      save_frequency: 100

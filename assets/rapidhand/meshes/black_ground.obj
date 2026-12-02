@@ -1,0 +1,10 @@
+# Render-only cover for Isaac Gym's ground plane (metres).
+# Upward-facing triangles with downward shading normals suppress the renderer's
+# default specular highlight, keeping this black backdrop unlit from above.
+v -1000 -1000 0
+v 1000 -1000 0
+v 1000 1000 0
+v -1000 1000 0
+vn 0 0 -1
+f 1//1 2//1 3//1
+f 1//1 3//1 4//1

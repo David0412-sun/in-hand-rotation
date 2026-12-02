@@ -1,0 +1,21 @@
+# @package _global_
+# Random six-face goals with stronger progress shaping and longer regrasp time.
+# Separate outputs keep these rewards distinct from the first random-goal trial.
+defaults:
+  - block_corner_75mm_six_faces_random
+  - _self_
+
+task:
+  env:
+    sixFace:
+      progress_scale: 4.0
+      stall_seconds: 6.0
+      target_timeout_seconds: 20.0
+      # Inherited: 2 s grace, 15 deg success, +5 per face, +10 per cycle.
+  dataset:
+    output_dir: datasets/rapidhand/block_corner_75mm_six_faces_random_reward
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/block_corner_75mm_six_faces_random_reward

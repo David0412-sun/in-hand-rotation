@@ -1,0 +1,26 @@
+# @package _global_
+# Keep the same 75 mm block and verified grasp reset bank as the six-face teacher.
+defaults:
+  - block_corner_75mm_six_faces_reset_bank
+  - _self_
+
+task:
+  env:
+    rotationRewardMode: face_twist
+    numObservations: 263
+    numStates: 159
+    sixFace:
+      target_selection: random_unvisited
+      hold_seconds: 0.2
+      hold_reward: 0.05
+      initial_face_bonus: 5.0
+      twist_offsets_deg: [-30.0, 30.0]
+      twist_tolerance_deg: 10.0
+      twist_progress_weight: 1.0
+  dataset:
+    output_dir: datasets/rapidhand/block_corner_75mm_face_twist
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/block_corner_75mm_face_twist

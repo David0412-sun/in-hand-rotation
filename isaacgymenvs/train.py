@@ -52,6 +52,15 @@ from isaacgymenvs.utils.object_tasks import configure_output_directory
 # Resolvers used in hydra configs (see https://omegaconf.readthedocs.io/en/2.1_branch/usage.html#resolvers)
 @hydra.main(config_name="config", config_path="./cfg")
 def launch_rlg_hydra(cfg: DictConfig):
+    warm_start = cfg.get('warm_start', '')
+    if warm_start and cfg.checkpoint:
+        raise ValueError('warm_start and checkpoint are mutually exclusive: choose new training or full resume')
+    if warm_start and cfg.test:
+        raise ValueError('warm_start is training-only; use checkpoint for policy replay')
+    if warm_start:
+        cfg.warm_start = to_absolute_path(warm_start)
+        if not os.path.isfile(cfg.warm_start):
+            raise FileNotFoundError('Warm-start checkpoint does not exist: ' + cfg.warm_start)
     from isaacgymenvs.utils.rlgames_utils import RLGPUEnv, RLGPUAlgoObserver, get_rlgames_env_creator
     from rl_games.common import env_configurations, vecenv
     from rl_games.torch_runner import Runner
@@ -74,14 +83,14 @@ def launch_rlg_hydra(cfg: DictConfig):
     if dataset is not None and dataset.get('enabled', False):
         dataset.output_dir = to_absolute_path(dataset.output_dir)
         dataset.mode = 'replay' if cfg.test else 'train'
-        dataset.checkpoint = cfg.checkpoint
+        dataset.checkpoint = cfg.checkpoint or cfg.get('warm_start', '')
 
     camera = cfg.task.get('camera')
     if camera is not None and camera.get('enabled', False):
         if not camera.output_dir:
             camera.output_dir = to_absolute_path(experiment_dir)
         camera.mode = 'replay' if cfg.test else 'train'
-        camera.checkpoint = cfg.checkpoint
+        camera.checkpoint = cfg.checkpoint or cfg.get('warm_start', '')
 
     cfg_dict = omegaconf_to_dict(cfg)
     print_dict(cfg_dict)
@@ -188,6 +197,7 @@ def launch_rlg_hydra(cfg: DictConfig):
             'train': not cfg.test,
             'play': cfg.test,
             'checkpoint' : cfg.checkpoint,
+            'warm_start': cfg.get('warm_start', ''),
             'sigma' : None
         })
         if memory_logger is not None:

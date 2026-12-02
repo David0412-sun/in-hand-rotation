@@ -6,6 +6,7 @@ frame. Visibility is a geometric proxy; it does not test hand occlusion.
 """
 
 import math
+from numbers import Integral
 
 import torch
 
@@ -27,7 +28,16 @@ def _safe_pose(pose):
 
 
 class SixFaceTask:
-    """Present six distinct faces, optionally repeating without a physical reset."""
+    """Present six distinct faces, optionally repeating without a physical reset.
+
+    ``target_selection`` is ``nearest`` (the default) or ``random_unvisited``.
+    Reset always starts with the nearest face. Random scheduling uses a private
+    device-local generator, seeded by ``target_seed`` or ``torch.initial_seed()``
+    when unset/None. Identical seeds, environment counts, and update/reset calls
+    reproduce schedules without consuming the global training RNG. Random draws
+    are batched for every environment on each update; only successful targets
+    switch. Schedules are not invariant to a different batch or reset history.
+    """
 
     OBSERVATION_DIM = 16
     observation_size = OBSERVATION_DIM
@@ -51,6 +61,20 @@ class SixFaceTask:
             raise ValueError("sixFace.hold_seconds must be nonnegative")
         self.hold_required = math.ceil(hold_seconds / self.dt)
         self.repeat_cycles = bool(config.get("repeat_cycles", False))
+        self.target_selection = config.get("target_selection", "nearest")
+        if self.target_selection not in ("nearest", "random_unvisited"):
+            raise ValueError("sixFace.target_selection must be 'nearest' or 'random_unvisited'")
+        target_seed = config.get("target_seed")
+        if target_seed is None:
+            target_seed = torch.initial_seed()
+        if (isinstance(target_seed, bool) or not isinstance(target_seed, Integral)
+                or not 0 <= target_seed <= 2**64 - 1):
+            raise ValueError("sixFace.target_seed must be an integer in [0, 2**64 - 1] or None")
+        self.target_seed = int(target_seed)
+        self._target_generator = None
+        if self.target_selection == "random_unvisited":
+            self._target_generator = torch.Generator(device=self.device)
+            self._target_generator.manual_seed(self.target_seed)
         self.max_angular_speed = number("max_angular_speed", 0.4)
         self.max_linear_speed = number("max_linear_speed", 0.03)
         self.position_tolerance = number("position_tolerance", 0.015)
@@ -151,6 +175,11 @@ class SixFaceTask:
         for buffer in (self.previous_error, self.best_error, self.stall_reference_error):
             buffer[env_ids] = initial_error
 
+    _stable_without_hold = False
+
+    def _goal_signals(self, object_pose, camera_pose, eligible, error, visible):
+        return error, visible, eligible
+
     def update(self, object_pose, linear_velocity, angular_velocity, camera_pose, position_error, valid):
         """Advance once per control step; returned labels describe the old target.
 
@@ -170,12 +199,14 @@ class SixFaceTask:
                   & (torch.linalg.vector_norm(object_pose[:, 3:7], dim=-1) > 1e-8)
                   & (torch.linalg.vector_norm(camera_pose[:, 3:7], dim=-1) > 1e-8))
         eligible = valid.bool() & finite & ~self.covered.gather(1, index).squeeze(1)
-        stable = (eligible & geometrically_visible & (position_error <= self.position_tolerance)
+        face_error = error
+        error, aligned, age_step = self._goal_signals(object_pose, camera_pose, eligible, error, geometrically_visible)
+        stable = (eligible & aligned & (position_error <= self.position_tolerance)
                   & (torch.linalg.vector_norm(linear_velocity, dim=-1) <= self.max_linear_speed)
                   & (torch.linalg.vector_norm(angular_velocity, dim=-1) <= self.max_angular_speed))
         progress_reward = torch.where(eligible, self.progress_scale * (self.previous_error - error), 0.0)
         self.previous_error.copy_(error)
-        self.goal_age.add_(eligible.long())
+        self.goal_age.add_(age_step.long())
         if self.hold_required:
             self.hold_steps.copy_(torch.where(stable, self.hold_steps + 1, 0).clamp_max(self.hold_required))
             newly_paid = (self.hold_steps - self.max_paid_hold_steps).clamp_min(0)
@@ -188,12 +219,12 @@ class SixFaceTask:
             self.hold_steps.zero_()
             self.max_paid_hold_steps.zero_()
             hold_reward = torch.zeros_like(error)
-            achieved = eligible & geometrically_visible
+            achieved = stable if self._stable_without_hold else eligible & aligned
 
         self.best_error.copy_(torch.where(eligible, torch.minimum(self.best_error, error), self.best_error))
         improved = eligible & (self.stall_reference_error - self.best_error >= self.stall_progress)
         self.stall_reference_error.copy_(torch.where(improved, self.best_error, self.stall_reference_error))
-        self.no_progress_steps.copy_(torch.where(improved | stable, 0, self.no_progress_steps + eligible.long()))
+        self.no_progress_steps.copy_(torch.where(improved | stable, 0, self.no_progress_steps + age_step.long()))
         first_face = ~self.covered.any(dim=-1) & (self.cycles_completed == 0)
         face_bonus = achieved.float() * torch.where(first_face, self.initial_face_scale, self.face_scale)
         self.covered.scatter_(1, index, self.covered.gather(1, index) | achieved[:, None])
@@ -216,7 +247,15 @@ class SixFaceTask:
         # The last face of a completed cycle cannot immediately count again as
         # the next cycle's first face. All six must still be visited next time.
         unavailable.scatter_(1, index, unavailable.gather(1, index) | restart_cycle[:, None])
-        next_goals = errors.masked_fill(unavailable, float("inf")).argmin(dim=-1)
+        if self.target_selection == "random_unvisited":
+            # I.i.d. scores give every available face equal chance. Drawing the
+            # full batch avoids per-env loops and device-to-host synchronization;
+            # unsuccessful/terminal environments keep old_goal below. This also
+            # tolerates all-masked terminal rows without a sampling error.
+            scores = torch.rand(errors.shape, device=self.device, generator=self._target_generator)
+            next_goals = scores.masked_fill(unavailable, float("-inf")).argmax(dim=-1)
+        else:
+            next_goals = errors.masked_fill(unavailable, float("inf")).argmin(dim=-1)
         self.goal_face.copy_(torch.where(goal_changed, next_goals, old_goal))
         next_error = errors.gather(1, self.goal_face[:, None]).squeeze(1)
         for buffer in (self.previous_error, self.best_error, self.stall_reference_error):
@@ -232,13 +271,13 @@ class SixFaceTask:
             "completed": completed, "terminal_success": terminal_success,
             "cycles_completed": self.cycles_completed.clone(), "covered_count": covered_count,
             "goal_changed": goal_changed, "stable": stable, "presented": achieved,
-            "geometrically_visible": geometrically_visible, "target_error": error,
+            "geometrically_visible": geometrically_visible, "target_error": face_error,
             "target_face_before": old_goal,
             "metrics": {
                 "six_face/covered": covered_count.float().mean(),
                 "six_face/cycles_completed": self.cycles_completed.float().mean(),
                 "six_face/presented": achieved.float().mean(),
-                "six_face/target_error_deg": torch.rad2deg(error).mean(),
+                "six_face/target_error_deg": torch.rad2deg(face_error).mean(),
                 "six_face/stable": stable.float().mean(),
                 "six_face/geometrically_visible": geometrically_visible.float().mean(),
                 "six_face/completed": completed.float().mean(),
@@ -259,3 +298,104 @@ class SixFaceTask:
                                  self.no_progress_steps.float() / self.stall_steps,
                                  self.goal_age.float() / self.timeout_steps), dim=-1).clamp(0, 1)
         return torch.cat((goal, self.covered.float(), auxiliary), dim=-1)
+
+
+class FaceTwistTask(SixFaceTask):
+    """Present a face, rotate its directed tangent in the camera image, then hold."""
+
+    OBSERVATION_DIM = 18
+    observation_size = OBSERVATION_DIM
+    _stable_without_hold = True
+
+    def __init__(self, config, num_envs, device, dt):
+        super().__init__(config, num_envs, device, dt)
+        offsets = [float(x) for x in config.get('twist_offsets_deg', [-30, 30])]
+        tol = float(config.get('twist_tolerance_deg', 10))
+        weight = float(config.get('twist_progress_weight', 1))
+        if not math.isfinite(tol) or not 0 < tol < 180:
+            raise ValueError('sixFace.twist_tolerance_deg must lie in (0, 180)')
+        if not offsets or any(not math.isfinite(x) or not tol < abs(x) < 180 for x in offsets):
+            raise ValueError('sixFace.twist_offsets_deg magnitudes must exceed tolerance and be less than 180 degrees')
+        if not math.isfinite(weight) or weight <= 0:
+            raise ValueError('sixFace.twist_progress_weight must be finite and positive')
+        self._offsets = torch.tensor([math.radians(x) for x in offsets], device=self.device)
+        self._twist_rng = torch.Generator(device=self.device).manual_seed(self.target_seed ^ 0x35F1)
+        self._twist_tol, self._twist_weight = math.radians(tol), weight
+        self._tangents = self.normals[[2, 2, 0, 0, 0, 0]]
+        self.twist_active = torch.zeros_like(self.goal_face, dtype=torch.bool)
+        self._current = torch.zeros_like(self.previous_error)
+        self._target = torch.zeros_like(self._current)
+        self._offset = torch.zeros_like(self._current)
+
+    @staticmethod
+    def _wrap(x):
+        return torch.atan2(torch.sin(x), torch.cos(x))
+
+    def _angle(self, object_pose, camera_pose, faces):
+        p, q = _safe_pose(object_pose)
+        cp, cq = _safe_pose(camera_pose)
+        inv = torch.cat((-cq[:, :3], cq[:, 3:]), dim=-1)
+        center = _rotate(inv, p - cp + self.half_extent * _rotate(q, self.normals[faces]))
+        tangent = _rotate(inv, _rotate(q, self._tangents[faces]))
+        # Perspective projection derivative; flip optical +y (down) to screen up.
+        xy = center[:, 2:] * tangent[:, :2] - tangent[:, 2:] * center[:, :2]
+        valid = (center[:, 2] >= self.near) & (xy.square().sum(-1) > 1e-12)
+        return torch.atan2(-xy[:, 1], xy[:, 0]), valid
+
+    def reset(self, env_ids, object_pose, camera_pose):
+        super().reset(env_ids, object_pose, camera_pose)
+        ids = torch.as_tensor(env_ids, dtype=torch.long, device=self.device)
+        angle, valid = self._angle(object_pose[ids], camera_pose[ids], self.goal_face[ids])
+        self._current[ids] = torch.where(valid, angle, torch.zeros_like(angle))
+        self.twist_active[ids] = False
+        self._offset[ids] = 0
+        self._target[ids] = 0
+
+    def _goal_signals(self, object_pose, camera_pose, eligible, error, visible):
+        angle, defined = self._angle(object_pose, camera_pose, self.goal_face)
+        self._current.copy_(torch.where(defined, angle, self._current))
+        enter = eligible & visible & defined & ~self.twist_active
+        choice = torch.randint(len(self._offsets), self.goal_face.shape, generator=self._twist_rng, device=self.device)
+        self._offset.copy_(torch.where(enter, self._offsets[choice], self._offset))
+        self._target.copy_(torch.where(enter, self._wrap(angle + self._offset), self._target))
+        self.twist_active.logical_or_(enter)
+        distance = self._wrap(self._target - self._current).abs()
+        combined = error + self._twist_weight * torch.where(self.twist_active, distance, 0.)
+        # No synthetic progress/penalty for the new target; it has its own stall clock.
+        for buf in (self.previous_error, self.best_error, self.stall_reference_error):
+            buf.copy_(torch.where(enter, combined, buf))
+        for buf in (self.goal_age, self.no_progress_steps):
+            buf.masked_fill_(enter, 0)
+        return combined, visible & self.twist_active & ~enter & defined & (distance <= self._twist_tol), eligible & ~enter
+
+    def twist_state(self):
+        active = self.twist_active
+        return {'twist_active': active.clone(), 'twist_current_angle_deg': torch.rad2deg(self._current),
+                'twist_target_angle_deg': torch.rad2deg(self._target), 'twist_offset_deg': torch.rad2deg(self._offset),
+                'twist_error_deg': torch.rad2deg(torch.where(active, self._wrap(self._target - self._current), 0.))}
+
+    def update(self, object_pose, linear_velocity, angular_velocity, camera_pose, position_error, valid):
+        active_before = self.twist_active.clone()
+        result = super().update(object_pose, linear_velocity, angular_velocity, camera_pose, position_error, valid)
+        state = self.twist_state()
+        # The action was selected under the previous observation. A newly sampled
+        # target belongs only to the following observation and after-step snapshot.
+        state['twist_active'] = active_before
+        for key in ('twist_target_angle_deg', 'twist_error_deg', 'twist_offset_deg'):
+            state[key].masked_fill_(~active_before, 0.)
+        result.update(state)
+        active = state['twist_active'].float()
+        result['metrics'].update({'face_twist/active_fraction': active.mean(), 'face_twist/error_deg':
+                                  (state['twist_error_deg'].abs() * active).sum() / active.sum().clamp_min(1.)})
+        change = result['goal_changed']
+        angle, defined = self._angle(object_pose, camera_pose, self.goal_face)
+        self._current.copy_(torch.where(change, torch.where(defined, angle, 0.), self._current))
+        self.twist_active.masked_fill_(change, False)
+        self._offset.masked_fill_(change, 0.)
+        self._target.masked_fill_(change, 0.)
+        return result
+
+    def observation(self):
+        delta = self._target - self._current
+        pair = torch.stack((delta.sin(), delta.cos()), dim=-1) * self.twist_active[:, None]
+        return torch.cat((super().observation(), pair), dim=-1)

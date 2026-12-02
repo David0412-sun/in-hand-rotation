@@ -1,0 +1,630 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="vision_hand">
+  <!-- Independent merged collision variant. 20 movable joint XML blocks are unchanged; fixed sensor frames are recorded in collision_merged_report.json. -->
+  <link name="BASE">
+    <inertial>
+      <origin xyz="0.000965351576364903 0.00188350285132324 0.0592475503813128" rpy="0 0 0" />
+      <mass value="0.3661552578116" />
+      <inertia ixx="0.000260139647086525" ixy="-2.84451028459701E-06" ixz="-3.95149321502307E-05" iyy="0.000497625273932272" iyz="-1.38778973935459E-06" izz="0.000339281330458025" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/BASE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision name="BASE_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/BASE.stl" /></geometry></collision></link>
+  <link name="TMCPF">
+    <inertial>
+      <origin xyz="-8.94485140210538E-08 -0.00651772632754086 0.00979641891039229" rpy="0 0 0" />
+      <mass value="0.00403111186793774" />
+      <inertia ixx="3.51226821493148E-07" ixy="5.13601613300301E-13" ixz="-3.55839429696833E-12" iyy="5.76592866072564E-07" iyz="-3.46269775245642E-08" izz="3.57954487924098E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/TMCPF.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision name="TMCPF_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/TMCPF.stl" /></geometry></collision></link>
+  <link name="TMCPS">
+    <inertial>
+      <origin xyz="0.00103849116596672 -1.64329802196383E-07 -0.00331551855469381" rpy="0 0 0" />
+      <mass value="0.0106268686560954" />
+      <inertia ixx="7.55169051256462E-07" ixy="6.05082919322523E-13" ixz="-2.40107133877211E-08" iyy="5.98746618835006E-07" iyz="6.62863494730535E-12" izz="6.08350308334754E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/TMCPS.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision name="TMCPS_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/TMCPS.stl" /></geometry></collision></link>
+  <link name="TPIP">
+    <inertial><origin xyz="0.00082046198508058154 -0.00030588448009028526 0.013786934575571307" rpy="0 0 0" /><mass value="0.0288595580848552" /><inertia ixx="5.8573073120962789e-06" ixy="-8.4577046569996004e-09" ixz="-1.6205458923949594e-07" iyy="4.5612571129518119e-06" iyz="6.7113228990135623e-09" izz="2.2242429265409693e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/TPIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_TPIP_TACTILE">
+      <origin xyz="0 -0.015 0.00745" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/TPIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="TPIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/TPIP.stl" /></geometry></collision></link>
+  <link name="TDIP">
+    <inertial><origin xyz="0.00051243251077570488 -0.0017630173749577536 0.018401700610095658" rpy="0 0 0" /><mass value="0.051615689677205943" /><inertia ixx="8.4761713707596898e-06" ixy="-9.2018691555786706e-09" ixz="1.7678573489437867e-08" iyy="7.3388532866819635e-06" iyz="-3.082590908896041e-07" izz="2.6559581892430226e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/TDIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_TDIP_TACTILE_DOWN">
+      <origin xyz="0.0001 -0.015137 0.0076551" rpy="-1.5616 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/TDIP_TACTILE_DOWN.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_TDIP_TACTILE_UP">
+      <origin xyz="0.0001 -0.014923 0.030998" rpy="-1.5616 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/TDIP_TACTILE_UP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_TDIP_CAMERA">
+      <origin xyz="0.0001 -0.0092472 0.053682" rpy="-1.038 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/TDIP_CAMERA.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="TDIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/TDIP.stl" /></geometry></collision></link>
+  
+  
+  
+  
+  <link name="IMCPF">
+    <inertial>
+      <origin xyz="-0.0444602302322914 0.00378823759442758 -0.0192437761762983" rpy="0 0 0" />
+      <mass value="0.993781032617239" />
+      <inertia ixx="0.00745143624786941" ixy="8.26295119402749E-05" ixz="0.000454582953763388" iyy="0.0101817692879858" iyz="0.000264096181342371" izz="0.00307583073237934" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/IMCPF.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.674509803921569 0.709803921568627 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision name="IMCPF_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/IMCPF.stl" /></geometry></collision></link>
+  <link name="IMCPS">
+    <inertial><origin xyz="0.00034933923397540811 0.00071711940730170278 0.036687470084592035" rpy="0 0 0" /><mass value="0.031439561762925693" /><inertia ixx="5.0245446122951092e-06" ixy="-7.1599704285526474e-09" ixz="1.5276577175877857e-09" iyy="5.1355001911871466e-06" iyz="1.472185669021825e-07" izz="1.9848174229090823e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/IMCPS.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_IMCPS_TACTILE">
+      <origin xyz="0 -0.015 0.0445" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/IMCPS_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="IMCPS_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/IMCPS.stl" /></geometry></collision></link>
+  <link name="IPIP">
+    <inertial><origin xyz="0.00084115082928113815 -0.000144491550991351 0.03193472844628726" rpy="0 0 0" /><mass value="0.028666442467988988" /><inertia ixx="5.2138874042325925e-06" ixy="-4.3860179010391004e-09" ixz="1.4505184917213089e-07" iyy="3.9362333448634234e-06" iyz="8.1751162859948883e-08" izz="2.206978088660235e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/IPIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_IPIP_TACTILE">
+      <origin xyz="5E-05 -0.015 0.0391" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/IPIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="IPIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/IPIP.stl" /></geometry></collision></link>
+  <link name="IDIP">
+    <inertial><origin xyz="0.00065458046305948917 -0.0034311525982100217 0.025416734283841856" rpy="0 0 0" /><mass value="0.01762206595180062" /><inertia ixx="2.8500595777789351e-06" ixy="-1.2639387452680815e-08" ixz="1.4084846466039922e-07" iyy="2.6016166859715206e-06" iyz="7.8856516943402288e-08" izz="9.5086489888754284e-07" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/IDIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_IDIP_TACTILE">
+      <origin xyz="0 -0.014925 0.024096" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/IDIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_IDIP_CAMERA">
+      <origin xyz="0 -0.0094581 0.043053" rpy="-1.0472 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/IDIP_CAMERA.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="IDIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/IDIP.stl" /></geometry></collision></link>
+  
+  
+  
+  
+  <link name="MMCPF">
+    <inertial>
+      <origin xyz="-0.00846023023229137 0.00378823759442759 -0.0192437761762983" rpy="0 0 0" />
+      <mass value="0.993781032617239" />
+      <inertia ixx="0.0074514362478694" ixy="8.26295119402784E-05" ixz="0.000454582953763353" iyy="0.0101817692879858" iyz="0.000264096181342372" izz="0.00307583073237933" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/MMCPF.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.674509803921569 0.709803921568627 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision name="MMCPF_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/MMCPF.stl" /></geometry></collision></link>
+  <link name="MMCPS">
+    <inertial><origin xyz="0.00034933923397625596 0.00071711940730177141 0.036687470084592132" rpy="0 0 0" /><mass value="0.03143956176292579" /><inertia ixx="5.0245446122951194e-06" ixy="-7.1599704285688883e-09" ixz="1.5276577175928075e-09" iyy="5.1355001911871661e-06" iyz="1.4721856690218311e-07" izz="1.9848174229090958e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/MMCPS.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_MMCPS_TACTILE">
+      <origin xyz="0 -0.015 0.0445" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/MMCPS_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="MMCPS_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/MMCPS.stl" /></geometry></collision></link>
+  <link name="MPIP">
+    <inertial><origin xyz="0.0007988625251686332 -9.2651747989194933e-05 0.034489069729676969" rpy="0 0 0" /><mass value="0.043932212735696592" /><inertia ixx="7.0010988105272834e-06" ixy="-3.4643198860114046e-09" ixz="1.3888584372474008e-07" iyy="5.4716603871929813e-06" iyz="3.3335796958721192e-08" izz="2.848748193913122e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/MPIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_MPIP_TACTILE">
+      <origin xyz="5E-05 -0.015 0.0391" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/MPIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="MPIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/MPIP.stl" /></geometry></collision></link>
+  <link name="MDIP">
+    <inertial><origin xyz="0.00065458046305968195 -0.0034311525982100252 0.025416734283841943" rpy="0 0 0" /><mass value="0.01762206595180062" /><inertia ixx="2.8500595777789555e-06" ixy="-1.2639387452683589e-08" ixz="1.4084846466044909e-07" iyy="2.6016166859715473e-06" iyz="7.8856516943403638e-08" izz="9.5086489888753765e-07" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/MDIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_MDIP_TACTILE">
+      <origin xyz="0 -0.014925 0.024096" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/MDIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_MDIP_CAMERA">
+      <origin xyz="0 -0.0094581 0.043053" rpy="-1.0472 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/MDIP_CAMERA.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="MDIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/MDIP.stl" /></geometry></collision></link>
+  
+  
+  
+  
+  <link name="RMCPF">
+    <inertial>
+      <origin xyz="0.0275397697677111 0.00378823759442742 -0.0192437761762983" rpy="0 0 0" />
+      <mass value="0.993781032617239" />
+      <inertia ixx="0.0074514362478694" ixy="8.26295119402794E-05" ixz="0.000454582953763357" iyy="0.0101817692879858" iyz="0.000264096181342376" izz="0.00307583073237934" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/RMCPF.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.674509803921569 0.709803921568627 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision name="RMCPF_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/RMCPF.stl" /></geometry></collision></link>
+  <link name="RMCPS">
+    <inertial><origin xyz="0.0003493409397502717 0.00071711940730175808 0.036687470084592132" rpy="0 0 0" /><mass value="0.031439561762925804" /><inertia ixx="5.0245446122951109e-06" ixy="-7.1589206390067723e-09" ixz="1.5272387428865257e-09" iyy="5.135500153717781e-06" iyz="1.4721856690218305e-07" izz="1.9848173854397222e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/RMCPS.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_RMCPS_TACTILE">
+      <origin xyz="0 -0.015 0.0445" rpy="-1.5708 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/RMCPS_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="RMCPS_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/RMCPS.stl" /></geometry></collision></link>
+  <link name="RPIP">
+    <inertial><origin xyz="0.00084115082908306266 -0.0001444915507858006 0.031934728446252517" rpy="0 0 0" /><mass value="0.02866644246856509" /><inertia ixx="5.2138874043115927e-06" ixy="-4.3860178900280609e-09" ixz="1.4505184917472702e-07" iyy="3.9362333448855843e-06" iyz="8.1751162830087399e-08" izz="2.2069780887116067e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/RPIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_RPIP_TACTILE">
+      <origin xyz="5E-05 -0.015 0.0391" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/RPIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="RPIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/RPIP.stl" /></geometry></collision></link>
+  <link name="RDIP">
+    <inertial><origin xyz="0.00065458046305928675 -0.003431152598209971 0.025416734283841984" rpy="0 0 0" /><mass value="0.017622065951800634" /><inertia ixx="2.8500595777789445e-06" ixy="-1.2639387452677766e-08" ixz="1.4084846466042373e-07" iyy="2.6016166859715295e-06" iyz="7.8856516943416582e-08" izz="9.5086489888752346e-07" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/RDIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_RDIP_TACTILE">
+      <origin xyz="0 -0.014925 0.024096" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/RDIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_RDIP_CAMERA">
+      <origin xyz="0 -0.0094581 0.043053" rpy="-1.0472 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/RDIP_CAMERA.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="RDIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/RDIP.stl" /></geometry></collision></link>
+  
+  
+  
+  
+  <link name="LMCPF">
+    <inertial>
+      <origin xyz="0.0675397669066856 0.00378823616391562 0.000756218101656075" rpy="0 0 0" />
+      <mass value="0.993781032617238" />
+      <inertia ixx="0.0074514362478694" ixy="8.26295119402796E-05" ixz="0.000454582953763354" iyy="0.0101817692879858" iyz="0.000264096181342371" izz="0.00307583073237932" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/LMCPF.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.674509803921569 0.709803921568627 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision name="LMCPF_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/LMCPF.stl" /></geometry></collision></link>
+  <link name="LMCPS">
+    <inertial><origin xyz="0.00034933923397560945 0.00071711940730183441 0.036687470084591937" rpy="0 0 0" /><mass value="0.031439561762925804" /><inertia ixx="5.0245446122951194e-06" ixy="-7.1599704285642495e-09" ixz="1.5276577175924286e-09" iyy="5.135500191187161e-06" iyz="1.4721856690218663e-07" izz="1.9848174229091001e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/LMCPS.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_LMCPS_TACTILE">
+      <origin xyz="0 -0.015 0.0445" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/LMCPS_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="LMCPS_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/LMCPS.stl" /></geometry></collision></link>
+  <link name="LPIP">
+    <inertial><origin xyz="0.00084115269986917375 -0.00014449155078575816 0.031934728446252413" rpy="0 0 0" /><mass value="0.0286664424685651" /><inertia ixx="5.2138874043116003e-06" ixy="-4.3850143076167772e-09" ixz="1.4505146491170284e-07" iyy="3.9362332600285438e-06" iyz="8.1751162830090535e-08" izz="2.2069780038545933e-06" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/LPIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_LPIP_TACTILE">
+      <origin xyz="5E-05 -0.015 0.0391" rpy="-1.5708 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/LPIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="LPIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/LPIP.stl" /></geometry></collision></link>
+  <link name="LDIP">
+    <inertial><origin xyz="0.00065458046305957971 -0.0034311525982100737 0.025416734283841939" rpy="0 0 0" /><mass value="0.017622065951800631" /><inertia ixx="2.8500595777789351e-06" ixy="-1.2639387452680644e-08" ixz="1.4084846466043427e-07" iyy="2.601616685971527e-06" iyz="7.8856516943406682e-08" izz="9.5086489888753426e-07" /></inertial><visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/visionhand/LDIP.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_LDIP_TACTILE">
+      <origin xyz="0 -0.014925 0.024096" rpy="-1.5708 0 3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/LDIP_TACTILE.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <visual name="merged_from_LDIP_CAMERA">
+      <origin xyz="0 -0.0094581 0.043053" rpy="-1.0472 0 -3.1416" />
+    <geometry>
+        <mesh filename="../meshes/visionhand/LDIP_CAMERA.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision name="LDIP_merged_collision"><origin xyz="0 0 0" rpy="0 0 0" /><geometry><mesh filename="../meshes/collision_merged/LDIP.stl" /></geometry></collision></link>
+  
+  
+  
+  
+  <joint name="TF" type="revolute">
+    <origin xyz="0.044 -0.0075 0.043" rpy="0 1.5708 0" />
+    <parent link="BASE" />
+    <child link="TMCPF" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.349" upper="1.85" effort="1" velocity="1" />
+  </joint>
+  <joint name="TS" type="revolute">
+    <origin xyz="0 0 0.03085" rpy="0 0 0" />
+    <parent link="TMCPF" />
+    <child link="TMCPS" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0" upper="2.1" effort="1" velocity="1" />
+  </joint>
+  <joint name="TP" type="revolute">
+    <origin xyz="0 0 0.0185" rpy="0 0 0" />
+    <parent link="TMCPS" />
+    <child link="TPIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.90" effort="1" velocity="1" />
+  </joint>
+  <joint name="TD" type="revolute">
+    <origin xyz="0 0 0.0465" rpy="0.0091796 0 0" />
+    <parent link="TPIP" />
+    <child link="TDIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.88" effort="1" velocity="1" />
+  </joint>
+  
+  
+  
+  
+  <joint name="IF" type="revolute">
+    <origin xyz="0.062 -0.0075 0.13" rpy="0 0 0" />
+    <parent link="BASE" />
+    <child link="IMCPF" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.85" effort="1" velocity="1" />
+  </joint>
+  <joint name="IS" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="IMCPF" />
+    <child link="IMCPS" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.2" upper="0.2" effort="1" velocity="1" />
+  </joint>
+  <joint name="IP" type="revolute">
+    <origin xyz="0 0 0.052" rpy="0 0 0" />
+    <parent link="IMCPS" />
+    <child link="IPIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.885" effort="1" velocity="1" />
+  </joint>
+  <joint name="ID" type="revolute">
+    <origin xyz="0 0 0.0465000000000003" rpy="0 0 0" />
+    <parent link="IPIP" />
+    <child link="IDIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.7" effort="1" velocity="1" />
+  </joint>
+  
+  
+  
+  
+  <joint name="MF" type="revolute">
+    <origin xyz="0.026 -0.0075 0.13" rpy="0 0 0" />
+    <parent link="BASE" />
+    <child link="MMCPF" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.85" effort="1" velocity="1" />
+  </joint>
+  <joint name="MS" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="MMCPF" />
+    <child link="MMCPS" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.2" upper="0.2" effort="1" velocity="1" />
+  </joint>
+  <joint name="MP" type="revolute">
+    <origin xyz="0 0 0.052" rpy="0 0 0" />
+    <parent link="MMCPS" />
+    <child link="MPIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.885" effort="1" velocity="1" />
+  </joint>
+  <joint name="MD" type="revolute">
+    <origin xyz="0 0 0.0465" rpy="0 0 0" />
+    <parent link="MPIP" />
+    <child link="MDIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.7" effort="1" velocity="1" />
+  </joint>
+  
+  
+  
+  
+  <joint name="RF" type="revolute">
+    <origin xyz="-0.01 -0.0075 0.13" rpy="0 0 0" />
+    <parent link="BASE" />
+    <child link="RMCPF" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.85" effort="1" velocity="1" />
+  </joint>
+  <joint name="RS" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="RMCPF" />
+    <child link="RMCPS" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.2" upper="0.2" effort="1" velocity="1" />
+  </joint>
+  <joint name="RP" type="revolute">
+    <origin xyz="0 0 0.052" rpy="0 0 0" />
+    <parent link="RMCPS" />
+    <child link="RPIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.885" effort="1" velocity="1" />
+  </joint>
+  <joint name="RD" type="revolute">
+    <origin xyz="0 0 0.0465" rpy="0 0 0" />
+    <parent link="RPIP" />
+    <child link="RDIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.7" effort="1" velocity="1" />
+  </joint>
+  
+  
+  
+  
+  <joint name="LF" type="revolute">
+    <origin xyz="-0.05 -0.0075 0.11" rpy="0 0 0" />
+    <parent link="BASE" />
+    <child link="LMCPF" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.85" effort="1" velocity="1" />
+  </joint>
+  <joint name="LS" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="LMCPF" />
+    <child link="LMCPS" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.2" upper="0.2" effort="1" velocity="1" />
+  </joint>
+  <joint name="LP" type="revolute">
+    <origin xyz="0 0 0.052" rpy="0 0 0" />
+    <parent link="LMCPS" />
+    <child link="LPIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="1.885" effort="1" velocity="1" />
+  </joint>
+  <joint name="LD" type="revolute">
+    <origin xyz="0 0 0.0465" rpy="0 0 0" />
+    <parent link="LPIP" />
+    <child link="LDIP" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.7" effort="1" velocity="1" />
+  </joint>
+  
+  
+  
+  
+</robot>

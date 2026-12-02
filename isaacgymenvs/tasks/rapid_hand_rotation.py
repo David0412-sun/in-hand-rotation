@@ -8,6 +8,7 @@ objSet selects one cross/C/custom object or two Baoding balls.
 """
 
 import json
+import hashlib
 import math
 import warnings
 from pathlib import Path
@@ -34,6 +35,16 @@ class RapidHandRotation(VecTask):
         self.dataset_collector = None
         self.six_face_task = None
         self.six_face_result = None
+        self.goal_orientation_task = None
+        self.goal_orientation_result = None
+        self.goal_pose_panel = None
+        self._goal_pose_previous = None
+        self._goal_pose_roots_pending_reset = False
+        self._goal_pose_commands = []
+        self._goal_interactive_generation = {}
+        self._goal_target_indices = {}
+        self._goal_previous_targets = {}
+        self._goal_success_records = {}
         self.dataset_config = cfg.get("dataset", {})
         self.dataset_env_ids = ()
         if self.dataset_config.get("enabled", False):
@@ -98,10 +109,15 @@ class RapidHandRotation(VecTask):
         self.num_hand_dofs = int(manifest["num_dofs"])
         self.tactile_link_names = [link.get("name") for link in hand_xml.findall("link")
                                    if "tactile" in link.get("name", "").lower()]
-        self.hand_link_colors = self._link_visual_colors(hand_xml)
+        hand_color = self.dataset_config.get("hand_color", "original") if self.dataset_env_ids else "original"
+        if hand_color not in ("original", "gray"):
+            raise ValueError("dataset.hand_color must be original or gray")
         self.dataset_static_tactile_colors = bool(
-            self.dataset_env_ids and self.dataset_config.get("static_tactile_colors", True))
-        if self.dataset_static_tactile_colors:
+            self.dataset_env_ids and (hand_color == "gray" or self.dataset_config.get("static_tactile_colors", True)))
+        self.hand_link_colors = self._link_visual_colors(hand_xml)
+        if hand_color == "gray":
+            self.hand_link_colors = dict.fromkeys(self.hand_link_colors, (0.35, 0.35, 0.35))
+        elif self.dataset_static_tactile_colors:
             for name in self.tactile_link_names:
                 self.hand_link_colors[name] = (0.35, 0.35, 0.35)
         self.self_collision = bool(env.get("selfCollision", True))
@@ -116,10 +132,28 @@ class RapidHandRotation(VecTask):
                 raise ValueError("Tactile link has no collision geometry: " + link.get("name"))
 
         self._configure_objects(env)
-        self.six_face_enabled = env.get("rotationRewardMode") == "six_faces"
-        if self.six_face_enabled and (self.num_objects != 1 or
+        self.rotation_reward_mode = str(env.get("rotationRewardMode", "angular_velocity"))
+        self.six_face_enabled = self.rotation_reward_mode in ("six_faces", "face_twist")
+        self.goal_orientation_enabled = self.rotation_reward_mode == "goal_orientation"
+        self.goal_pose_config = cfg.get("viewer_goal_pose", {})
+        self.goal_pose_enabled = (self.goal_orientation_enabled and not headless
+                                  and bool(self.goal_pose_config.get("enabled", False)))
+        self.goal_interactive_enabled = bool(self.goal_pose_config.get("interactive", False))
+        if self.goal_interactive_enabled and (not self.goal_pose_enabled
+                                              or not self.goal_pose_config.get("replay_mode", False)):
+            raise ValueError("Interactive goals require test=True and a visible goal-orientation replay")
+        if self.goal_pose_enabled:
+            goal_env = int(self.goal_pose_config.get("env_id", -1))
+            length = float(self.goal_pose_config.get("axis_length", .10))
+            refresh_hz = float(self.goal_pose_config.get("refresh_hz", 10.))
+            if (not -1 <= goal_env < int(env["numEnvs"]) or not math.isfinite(length) or length <= 0
+                    or not math.isfinite(refresh_hz) or refresh_hz <= 0):
+                raise ValueError("Invalid goal pose Viewer configuration")
+            print("Goal pose display: cyan dashed=target, amber solid=actual truth; "
+                  "RGB arrows=X/Y/Z. Numerical poses use hand BASE and XYZW quaternions.")
+        if (self.six_face_enabled or self.goal_orientation_enabled) and (self.num_objects != 1 or
                 self.used_training_objects != ["set_obj6_block_corner"]):
-            raise ValueError("six_faces requires the single set_obj6_block_corner object")
+            raise ValueError("Face goals require the single set_obj6_block_corner object")
         self.axis = str(env.get("axis", "z"))
         if self.axis not in ("x", "y", "z"):
             raise ValueError("axis must be x, y or z")
@@ -143,10 +177,18 @@ class RapidHandRotation(VecTask):
         env["numObservations"] = history_dim + self.object_state_dim
         env["numStates"] = 4 * self.num_hand_dofs + self.object_state_dim + 3 + 3 * self.num_tactile_sensors
         if self.six_face_enabled:
-            from isaacgymenvs.utils.six_face_task import SixFaceTask
-            goal_dim = SixFaceTask.OBSERVATION_DIM
+            from isaacgymenvs.utils.six_face_task import SixFaceTask, FaceTwistTask
+            self.face_task_type = FaceTwistTask if self.rotation_reward_mode == "face_twist" else SixFaceTask
+            goal_dim = self.face_task_type.OBSERVATION_DIM
             self.obs_slices["six_face_goal"] = slice(env["numObservations"], env["numObservations"] + goal_dim)
             self.state_slices["six_face_goal"] = slice(env["numStates"], env["numStates"] + goal_dim)
+            env["numObservations"] += goal_dim
+            env["numStates"] += goal_dim
+        if self.goal_orientation_enabled:
+            from isaacgymenvs.utils.goal_orientation_task import GoalOrientationTask
+            goal_dim = GoalOrientationTask.OBSERVATION_DIM
+            self.obs_slices["orientation_goal"] = slice(env["numObservations"], env["numObservations"] + goal_dim)
+            self.state_slices["orientation_goal"] = slice(env["numStates"], env["numStates"] + goal_dim)
             env["numObservations"] += goal_dim
             env["numStates"] += goal_dim
         self.is_distillation = False
@@ -157,9 +199,8 @@ class RapidHandRotation(VecTask):
         self.target_smoothing = float(env.get("targetSmoothing", 0.8))
         if self.contact_threshold <= 0 or self.action_scale <= 0 or not 0 < self.target_smoothing <= 1:
             raise ValueError("Invalid contact threshold, action scale or target smoothing")
-        self.rotation_reward_mode = str(env.get("rotationRewardMode", "angular_velocity"))
-        if self.rotation_reward_mode not in ("angular_velocity", "pose_delta", "six_faces"):
-            raise ValueError("rotationRewardMode must be angular_velocity, pose_delta or six_faces")
+        if not (self.six_face_enabled or self.goal_orientation_enabled) and self.rotation_reward_mode not in ("angular_velocity", "pose_delta"):
+            raise ValueError("Unknown rotationRewardMode: {}".format(self.rotation_reward_mode))
         self.pose_rotation_reward = self.rotation_reward_mode == "pose_delta"
         if self.pose_rotation_reward and self.num_objects != 1:
             raise ValueError("pose_delta reward is only supported for single objects")
@@ -200,6 +241,9 @@ class RapidHandRotation(VecTask):
             self._acquire_tensors()
             if self.six_face_enabled:
                 self._init_six_face_task()
+            if self.goal_orientation_enabled:
+                self._init_goal_orientation_task()
+            self._init_grasp_resets()
             self.reset()
             if self.dataset_env_ids:
                 from isaacgymenvs.utils.dataset_collector import SensorDatasetCollector
@@ -228,7 +272,6 @@ class RapidHandRotation(VecTask):
 
     def _init_six_face_task(self):
         from isaacgymenvs.utils.hand_camera import top_camera_mount, _pose_array
-        from isaacgymenvs.utils.six_face_task import SixFaceTask
         env = self.cfg["env"]
         mount, camera = top_camera_mount(self.dataset_config.get("top_camera", {}), env)
         if camera["base_link"] != "BASE":
@@ -244,7 +287,7 @@ class RapidHandRotation(VecTask):
             camera_horizontal_fov=camera["horizontal_fov"], camera_near=camera["near_plane"],
             camera_far=camera["far_plane"])
         self.six_face_config = config
-        self.six_face_task = SixFaceTask(config, self.num_envs, self.device, self.rotation_control_dt)
+        self.six_face_task = self.face_task_type(config, self.num_envs, self.device, self.rotation_control_dt)
         self.six_face_terminal = torch.zeros(self.num_envs, device=self.device, dtype=torch.bool)
         self.six_face_position_distance = float(env.get("positionPenaltyDistance", 0.01))
         if not math.isfinite(self.six_face_position_distance) or self.six_face_position_distance <= 0:
@@ -253,6 +296,32 @@ class RapidHandRotation(VecTask):
     def _asset_path(self, value):
         path = Path(value).expanduser()
         return path if path.is_absolute() else self.project_root / path
+
+    def _init_goal_orientation_task(self):
+        from isaacgymenvs.utils.goal_orientation_task import GoalOrientationTask
+        self.goal_orientation_config = dict(self.cfg["env"].get("goalOrientation", {}))
+        self.goal_orientation_task = GoalOrientationTask(
+            self.goal_orientation_config, self.num_envs, self.device, self.rotation_control_dt)
+        self.goal_orientation_terminal = torch.zeros(self.num_envs, device=self.device, dtype=torch.bool)
+        self.goal_orientation_position_distance = float(self.cfg["env"].get("positionPenaltyDistance", 0.01))
+        if not math.isfinite(self.goal_orientation_position_distance) or self.goal_orientation_position_distance <= 0:
+            raise ValueError("positionPenaltyDistance must be positive for goal_orientation")
+
+    def set_training_epoch(self, epoch):
+        """PPO calls this before each rollout, including after checkpoint resume."""
+        if self.goal_orientation_task is not None:
+            self.goal_orientation_task.set_training_epoch(epoch)
+
+    def get_env_state(self):
+        # Physical simulation state was never checkpointed by this environment.
+        # Persist curriculum so the first reset after resume uses the right range.
+        if self.goal_orientation_task is None:
+            return None
+        return {"goal_orientation": {"training_epoch": self.goal_orientation_task.training_epoch}}
+
+    def set_env_state(self, state):
+        if self.goal_orientation_task is not None and state is not None:
+            self.goal_orientation_task.set_training_epoch(state["goal_orientation"]["training_epoch"])
 
     @staticmethod
     def _slices(*fields):
@@ -374,6 +443,27 @@ class RapidHandRotation(VecTask):
             self.hand_camera = HandCameraMonitor(self, self.camera_config)
         return self.sim
 
+    def _create_black_ground(self, env, env_id):
+        # Cameras render their own environment. The viewer needs only the env-0
+        # cover, which spans the grid; also cover each environment with cameras.
+        # No physics shapes or DOFs are added, and no-render training skips this.
+        if (not self.cfg.get("blackGround", True) or self.graphics_device_id < 0
+                or (env_id != 0 and env_id not in self.camera_env_ids)):
+            return
+        if not hasattr(self, "_black_ground_asset"):
+            options = gymapi.AssetOptions()
+            options.fix_base_link = True
+            options.disable_gravity = True
+            self._black_ground_asset = self.gym.load_asset(
+                self.sim, str(self.project_root / "assets/rapidhand"),
+                "urdf/black_ground.urdf", options)
+            if (self._black_ground_asset is None
+                    or self.gym.get_asset_rigid_shape_count(self._black_ground_asset) != 0):
+                raise RuntimeError("Black ground must be visual-only, with no collision shapes")
+        pose = gymapi.Transform()
+        pose.p.z = 0.001  # Avoid depth fighting with the unchanged z=0 plane.
+        self.gym.create_actor(env, self._black_ground_asset, pose, "black_ground", env_id, 0)
+
     def _create_envs(self):
         env_cfg = self.cfg["env"]
         options = gymapi.AssetOptions()
@@ -449,12 +539,7 @@ class RapidHandRotation(VecTask):
             for name, asset in self.object_asset_dict.items()
         }
 
-        hand_pose = gymapi.Transform()
-        hand_pose.p = gymapi.Vec3(*env_cfg.get("handPosition", [0, 0, 0.30]))
-        hand_pose.r = self._quat_from_euler(env_cfg.get("handRotationEuler", [-math.pi / 2, 0, 0]))
-        object_poses = self._object_start_poses(hand_pose)
-        if len(object_poses) != self.num_objects:
-            raise ValueError("Object pose count does not match the task")
+        hand_positions, hand_quaternions = [], []
         spacing = float(env_cfg.get("envSpacing", 0.4))
         lower, upper = gymapi.Vec3(-spacing, -spacing, 0), gymapi.Vec3(spacing, spacing, spacing)
         columns = max(1, int(math.sqrt(self.num_envs)))
@@ -471,6 +556,12 @@ class RapidHandRotation(VecTask):
         if mass <= 0 or scale <= 0:
             raise ValueError("objectMass and objectScale must be positive")
         for index in range(self.num_envs):
+            hand_pose = self._hand_start_pose(index)
+            hand_positions.append([hand_pose.p.x, hand_pose.p.y, hand_pose.p.z])
+            hand_quaternions.append([hand_pose.r.x, hand_pose.r.y, hand_pose.r.z, hand_pose.r.w])
+            object_poses = self._object_start_poses(hand_pose)
+            if len(object_poses) != self.num_objects:
+                raise ValueError("Object pose count does not match the task")
             class_index = index % self.num_training_objects
             name = self.used_training_objects[class_index]
             env = self.gym.create_env(self.sim, lower, upper, columns)
@@ -540,22 +631,31 @@ class RapidHandRotation(VecTask):
             self.envs.append(env)
             self.hands.append(hand)
             self.objects.append(env_objects[0] if self.num_objects == 1 else env_objects)
+            # Append outside the aggregate, keeping the hand first in its env:
+            # existing tactile/camera handles must retain their original offsets.
+            self._create_black_ground(env, index)
         self.hand_indices = torch.tensor(hand_indices, device=self.device, dtype=torch.long)
         self.object_indices = torch.tensor(object_indices, device=self.device, dtype=torch.long)
         self.object_class_indices = torch.tensor(class_indices, device=self.device, dtype=torch.long)
         self.tactile_body_indices = torch.tensor(tactile_indices, device=self.device, dtype=torch.long)
         self.fingertip_body_indices = torch.tensor(fingertip_indices, device=self.device, dtype=torch.long)
         self.object_init_state = torch.tensor(initial_object_states, device=self.device)
-        self.hand_base_position = torch.tensor([hand_pose.p.x, hand_pose.p.y, hand_pose.p.z],
-                                               device=self.device).repeat(self.num_envs, 1)
-        self.hand_base_quat = torch.tensor([hand_pose.r.x, hand_pose.r.y, hand_pose.r.z, hand_pose.r.w],
-                                           device=self.device).repeat(self.num_envs, 1)
+        self.hand_base_position = torch.tensor(hand_positions, device=self.device)
+        self.hand_base_quat = torch.tensor(hand_quaternions, device=self.device)
         self.hand_base_inverse_quat = quat_conjugate(self.hand_base_quat)
         normal = torch.tensor(env_cfg.get("palmNormalLocal", [0, -1, 0]), device=self.device, dtype=torch.float)
         if torch.linalg.vector_norm(normal).item() <= 0:
             raise ValueError("palmNormalLocal cannot be zero")
         self.palm_normal_local = normal / torch.linalg.vector_norm(normal)
         self.axis_local = quat_apply(self.hand_base_inverse_quat, self.spin_axis)
+
+    def _hand_start_pose(self, env_id):
+        """Fixed BASE pose; specialized tasks may assign different poses per env."""
+        env = self.cfg["env"]
+        pose = gymapi.Transform()
+        pose.p = gymapi.Vec3(*env.get("handPosition", [0, 0, 0.30]))
+        pose.r = self._quat_from_euler(env.get("handRotationEuler", [-math.pi / 2, 0, 0]))
+        return pose
 
     def _object_start_poses(self, hand_pose):
         env = self.cfg["env"]
@@ -601,8 +701,13 @@ class RapidHandRotation(VecTask):
                 gymapi.Vec3(*env.get("viewerTarget", [0.0, 0.08, 0.34])))
         if self.hand_camera is not None:
             self.hand_camera.bind_viewer(self.viewer)
+        if self.viewer is not None and getattr(self, "goal_interactive_enabled", False):
+            self.gym.subscribe_viewer_keyboard_event(self.viewer, gymapi.KEY_N, "goal_random")
 
     def on_viewer_event(self, event):
+        if (getattr(self, "goal_interactive_enabled", False)
+                and event.action == "goal_random" and event.value > 0):
+            self._queue_goal_pose_command(dict(kind="random", env_id=self._goal_pose_env_id()))
         if self.hand_camera is not None:
             self.hand_camera.handle_event(event)
 
@@ -611,7 +716,143 @@ class RapidHandRotation(VecTask):
         if self.hand_camera is not None:
             self.hand_camera.poll()
             self.hand_camera.draw_selection()
-        self._draw_coordinate_axes()
+        if getattr(self, "goal_pose_enabled", False):
+            self._draw_goal_pose()
+        else:
+            self._draw_coordinate_axes()
+
+    def _goal_pose_env_id(self):
+        env_id = int(self.goal_pose_config.get("env_id", -1))
+        if env_id == -1:
+            return self.hand_camera.selected_id if self.hand_camera is not None else 0
+        return env_id
+
+    def _goal_pose_snapshot(self, refresh=True):
+        from isaacgymenvs.utils.goal_pose_viewer import pose_snapshot
+        if self.goal_orientation_task is None or not hasattr(self, "root_state_tensor"):
+            return None
+        # A GPU reset setter has not reached the simulation until simulate().
+        # Refreshing before that point overwrites the newly reset root cache.
+        if refresh and not self._goal_pose_roots_pending_reset:
+            self.gym.refresh_actor_root_state_tensor(self.sim)
+        env_id = self._goal_pose_env_id()
+        task = self.goal_orientation_task
+        actual = self.root_state_tensor[self.object_indices[env_id]].reshape(-1, 13)[0].detach().cpu().numpy()
+        hand = torch.cat((self.hand_base_position[env_id], self.hand_base_quat[env_id])).detach().cpu().numpy()
+        state = dict(env_id=env_id, half_extent=.03 * float(self.cfg["env"].get("objectScale", 1.)),
+                     rotation_tolerance_deg=math.degrees(task.rotation_tolerance),
+                     position_tolerance_mm=task.position_tolerance * 1000.,
+                     max_linear_speed=task.max_linear_speed, max_angular_speed=task.max_angular_speed,
+                     hold_seconds=float(task.hold_steps[env_id]) * self.rotation_control_dt,
+                     hold_required_seconds=task.hold_required * self.rotation_control_dt,
+                     age_seconds=float(task.goal_age[env_id]) * self.rotation_control_dt,
+                     success=bool(task.success[env_id]), timed_out=bool(task.timed_out[env_id]))
+        snapshot = pose_snapshot(actual, hand, self.object_reference_local[env_id].detach().cpu().numpy(),
+                                 task.target_quaternion[env_id].detach().cpu().numpy(),
+                                 self.cfg["env"].get("handPosition", [0., 0., .30]), state)
+        if self._goal_pose_previous is not None and self._goal_pose_previous[0] == env_id:
+            snapshot["previous_episode"] = dict(self._goal_pose_previous[1])
+        if getattr(self, "goal_interactive_enabled", False):
+            snapshot.update(interactive=True, target_index=self._goal_target_indices.get(env_id, 1),
+                            physical_generation=self._goal_interactive_generation.get(env_id, 0))
+            if env_id in self._goal_previous_targets:
+                snapshot["previous_goal"] = dict(self._goal_previous_targets[env_id])
+        return snapshot
+
+    def _draw_goal_pose(self):
+        if self.viewer is None:
+            return
+        from isaacgymenvs.utils.goal_pose_viewer import scene_lines
+        snapshot = self._goal_pose_snapshot()
+        if snapshot is None:
+            return
+        vertices, colors = scene_lines(snapshot, float(self.goal_pose_config.get("axis_length", .10)))
+        if len(vertices):
+            self.gym.add_lines(self.viewer, self.envs[snapshot["env_id"]], len(vertices), vertices, colors)
+        if self.goal_pose_config.get("panel", True):
+            if self.goal_pose_panel is None:
+                from isaacgymenvs.utils.goal_pose_panel import GoalPosePanel
+                self.goal_pose_panel = GoalPosePanel(float(self.goal_pose_config.get("refresh_hz", 10.)),
+                    on_command=self._queue_goal_pose_command if self.goal_interactive_enabled else None)
+            self.goal_pose_panel.update(snapshot)
+
+    def _queue_goal_pose_command(self, command):
+        """GUI callbacks only enqueue. A target never changes inside a physics substep."""
+        if not getattr(self, "goal_interactive_enabled", False):
+            raise ValueError("Interactive goal editing is disabled")
+        from isaacgymenvs.utils.goal_pose_viewer import command_target_quaternion
+        env_id = command.get("env_id", self._goal_pose_env_id())
+        if isinstance(env_id, bool) or not isinstance(env_id, (int, np.integer)) or not 0 <= env_id < self.num_envs:
+            raise ValueError("Invalid goal environment")
+        command_target_quaternion(command, [0., 0., 0., 1.])
+        if len(self._goal_pose_commands) >= 64:
+            raise ValueError("Goal commands pending; wait for the next control step")
+        generation = command.get("physical_generation", self._goal_interactive_generation.get(int(env_id), 0))
+        if isinstance(generation, bool) or not isinstance(generation, (int, np.integer)) or generation < 0:
+            raise ValueError("Invalid goal interaction generation")
+        clean = dict(kind=command["kind"], env_id=int(env_id), _generation=int(generation))
+        for key in ("axis", "angles_deg"):
+            if key in command:
+                clean[key] = [float(value) for value in command[key]]
+        if "angle_deg" in command:
+            clean["angle_deg"] = float(command["angle_deg"])
+        self._goal_pose_commands.append(clean)
+
+    def _apply_goal_pose_commands(self):
+        """Commit queued goals after completed physics and any safety reset."""
+        if not getattr(self, "goal_interactive_enabled", False) or not self._goal_pose_commands:
+            return False
+        from isaacgymenvs.utils.goal_pose_viewer import command_target_quaternion
+        commands, self._goal_pose_commands = self._goal_pose_commands, []
+        task, changed = self.goal_orientation_task, False
+        local = self._object_states_in_hand_frame(self.root_state_tensor[self.object_indices])
+        for command in commands:
+            env_id = command["env_id"]
+            if command["_generation"] != self._goal_interactive_generation.get(env_id, 0):
+                print("Goal edit discarded: environment {} was physically reset.".format(env_id))
+                continue
+            current = task.target_quaternion[env_id].detach().cpu().numpy()
+            target = command_target_quaternion(command, current)
+            # Save the last goal independently of the next goal's live state.
+            if bool(task.success[env_id]) and env_id in self._goal_success_records:
+                previous = dict(self._goal_success_records[env_id], status="SUCCESS")
+            else:
+                from isaacgymenvs.utils.goal_orientation_task import quaternion_distance
+                error = quaternion_distance(task.target_quaternion[env_id:env_id + 1], local[env_id:env_id + 1, 3:7])
+                previous = dict(status="SUCCESS" if bool(task.success[env_id]) else
+                                ("TIMEOUT" if bool(task.timed_out[env_id]) else "CHANGED"),
+                                rotation_error_deg=float(torch.rad2deg(error)[0]),
+                                position_error_mm=float(torch.linalg.vector_norm(
+                                    local[env_id, :3] - self.object_reference_local[env_id])) * 1000.,
+                                age_seconds=float(task.goal_age[env_id]) * self.rotation_control_dt)
+            values = None if target is None else torch.as_tensor(target, dtype=local.dtype, device=self.device)[None]
+            task.retarget([env_id], local[:, :7], values)
+            self._goal_previous_targets[env_id] = previous
+            self._goal_success_records.pop(env_id, None)
+            self._goal_target_indices[env_id] = self._goal_target_indices.get(env_id, 1) + 1
+            changed = True
+            print("Goal {} / env {}: {} applied; physical state preserved; previous {}.".format(
+                self._goal_target_indices[env_id], env_id, command["kind"], previous["status"]))
+        if changed:
+            goal = task.observation(local[:, :7], self.object_reference_local)
+            self.obs_buf[:, self.obs_slices["orientation_goal"]] = goal
+            self.states_buf[:, self.state_slices["orientation_goal"]] = goal
+        return changed
+
+    def _record_goal_pose_terminal(self):
+        env_id = self._goal_pose_env_id()
+        if bool(self.reset_buf[env_id]):
+            snapshot = self._goal_pose_snapshot(refresh=False)
+            if snapshot is not None:
+                status = "SUCCESS" if snapshot["success"] else ("TIMEOUT" if snapshot["timed_out"] else "ENDED")
+                if getattr(self, "goal_interactive_enabled", False):
+                    status = "PHYSICAL RESET"
+                self._goal_pose_previous = (env_id, dict(status=status,
+                    rotation_error_deg=snapshot["rotation_error_deg"] if snapshot["valid"] else float("nan"),
+                    position_error_mm=snapshot["position_error_mm"] if snapshot["valid"] else float("nan"),
+                    age_seconds=snapshot["age_seconds"]))
+                if getattr(self, "goal_interactive_enabled", False):
+                    self._goal_previous_targets[env_id] = dict(self._goal_pose_previous[1])
 
     def clear_viewer_overlays(self):
         """Own the single Viewer line buffer shared by selection and axes."""
@@ -740,6 +981,10 @@ class RapidHandRotation(VecTask):
         if self._physics_substep > 0:
             self._collect_tactile()
         self._physics_substep += 1
+        if getattr(self, "goal_pose_enabled", False):
+            # update_controller is immediately followed by simulate(), before
+            # another render can read the root buffer.
+            self._goal_pose_roots_pending_reset = False
 
     def post_physics_step(self):
         self.progress_buf += 1
@@ -755,6 +1000,9 @@ class RapidHandRotation(VecTask):
             # Task success/failure is terminal, including on the episode limit.
             self.timeout_buf.logical_and_(~self.six_face_terminal)
             infos["time_outs"] = self.timeout_buf.to(self.rl_device)
+        if self.goal_orientation_enabled:
+            self.timeout_buf.logical_and_(~self.goal_orientation_terminal)
+            infos["time_outs"] = self.timeout_buf.to(self.rl_device)
         if self.hand_camera is not None:
             # Capture completed physics, including terminal frames, before reset.
             if self.camera_config.get("display", False) and not self.force_render:
@@ -764,6 +1012,10 @@ class RapidHandRotation(VecTask):
             frames = self.hand_camera.capture(dataset_env_ids=dataset_ids)
             if self.dataset_collector is not None:
                 self.dataset_collector.record(frames)
+        if getattr(self, "goal_pose_enabled", False):
+            # Preserve the terminal result separately; the live panel must show
+            # the new target and pose immediately after the automatic reset.
+            self._record_goal_pose_terminal()
         if self.rotation_stall_enabled:
             # A stalled episode is a task termination, even near the time limit.
             infos["time_outs"] = infos["time_outs"] & ~self.rotation_stalled.to(self.rl_device)
@@ -778,6 +1030,12 @@ class RapidHandRotation(VecTask):
             self.reset_idx(done_ids)
             self.compute_observations(update_history=False, capture_contacts=False, refresh_state=False)
             observations = self._pack_observations()
+        if getattr(self, "goal_interactive_enabled", False):
+            # Keep Tk responsive even when Viewer synchronization is toggled off.
+            if self.goal_pose_panel is not None:
+                self.goal_pose_panel.update(self._goal_pose_snapshot(refresh=False))
+            if self._apply_goal_pose_commands():
+                observations = self._pack_observations()
         return observations, rewards, dones, infos
 
     def _normalise_q(self, q):
@@ -809,6 +1067,9 @@ class RapidHandRotation(VecTask):
         observation = torch.cat((self.obs_history.flatten(1), local_object), dim=-1)
         if self.six_face_enabled:
             observation = torch.cat((observation, self.six_face_task.observation()), dim=-1)
+        if self.goal_orientation_enabled:
+            goal = self.goal_orientation_task.observation(local_states[:, :7], self.object_reference_local)
+            observation = torch.cat((observation, goal), dim=-1)
         self.obs_buf.copy_(torch.nan_to_num(observation))
         # Forces are peak-per-pad vectors in the hand frame, with pad order fixed
         # by tactile_link_names.  The actor uses binary contact only.
@@ -819,6 +1080,8 @@ class RapidHandRotation(VecTask):
                            self.axis_local, raw_tactile_local), dim=-1)
         if self.six_face_enabled:
             state = torch.cat((state, self.six_face_task.observation()), dim=-1)
+        if self.goal_orientation_enabled:
+            state = torch.cat((state, goal), dim=-1)
         self.states_buf.copy_(torch.nan_to_num(state))
         # Display the same completed control-step contact flags as the actor.
         # Do not update on pre_physics_step's temporary accumulator clear.
@@ -826,6 +1089,8 @@ class RapidHandRotation(VecTask):
         return self.obs_buf
 
     def compute_reward(self):
+        if self.goal_orientation_enabled:
+            return self._compute_goal_orientation_reward()
         if self.six_face_enabled:
             return self._compute_six_face_reward()
         if self.num_objects == 2:
@@ -953,6 +1218,71 @@ class RapidHandRotation(VecTask):
                 "six_face/completed_cycles": cycles.mean(),
                 "six_face/success_rate": (cycles > 0).float().mean(),
                 "six_face/drop_rate": dropped[done].float().mean(),
+            }
+
+    def _compute_goal_orientation_reward(self):
+        """Fixed quaternion target with position/speed-gated continuous hold."""
+        self.extras.pop("episode", None)
+        env = self.cfg["env"]
+        task = self.goal_orientation_task
+        local = self._object_states_in_hand_frame(self.object_state)
+        position_error = torch.linalg.vector_norm(local[:, :3] - self.object_reference_local, dim=-1)
+        tips = self.rigid_body_state_tensor[self.fingertip_body_indices, :3]
+        finite = (torch.isfinite(self.object_state).all(-1) & torch.isfinite(self.dof_state).all(-1).all(-1)
+                  & (local[:, 3:7].abs().amax(-1) > 1e-8)
+                  & torch.isfinite(self.tactile_forces).all(-1).all(-1)
+                  & torch.isfinite(self.tactile_force_norm).all(-1) & torch.isfinite(tips).all(-1).all(-1))
+        local_height = (local[:, :3] * self.palm_normal_local).sum(-1)
+        dropped = ((local_height < float(env.get("dropHeightLocal", -0.02)))
+                   | (position_error > float(env.get("maxObjectDistance", 0.18))))
+        result = task.update(local[:, :7], local[:, 7:10], local[:, 10:13], position_error, finite & ~dropped)
+        self.goal_orientation_result = result
+        excess = (position_error - task.position_tolerance).clamp_min(0)
+        position_penalty = float(env.get("positionPenaltyScale", 0.2)) * (
+            excess / self.goal_orientation_position_distance).square()
+        tip_distance = torch.linalg.vector_norm(tips - self.object_pos[:, None, :], dim=-1).mean(-1)
+        reward = (result["reward"] - position_penalty
+                  - float(env.get("fingerDistancePenaltyScale", 0.1)) * tip_distance
+                  - float(env.get("actionPenaltyScale", 0.002)) * self.actions.square().mean(-1)
+                  - float(env.get("velocityPenaltyScale", 0.0001)) * self.dof_vel.square().mean(-1)
+                  + float(env.get("fallPenalty", -15.0)) * dropped.float())
+        self.rew_buf.copy_(torch.where(finite, torch.nan_to_num(reward), torch.zeros_like(reward)))
+        if getattr(self, "goal_interactive_enabled", False):
+            # Target completion/timeout is a goal outcome, not a physical reset.
+            # Replay can hold or switch goals indefinitely; unsafe states still reset.
+            self.goal_orientation_terminal.copy_(dropped | ~finite)
+            self.reset_buf.copy_(self.goal_orientation_terminal.long())
+            for env_id in result["achieved"].nonzero(as_tuple=False).flatten().tolist():
+                self._goal_success_records[env_id] = dict(
+                    rotation_error_deg=float(torch.rad2deg(result["target_error"][env_id])),
+                    position_error_mm=float(position_error[env_id]) * 1000.,
+                    age_seconds=float(task.goal_age[env_id]) * self.rotation_control_dt)
+        else:
+            self.goal_orientation_terminal.copy_(dropped | ~finite | result["goal_timeout"] | result["terminal_success"])
+            self.reset_buf.copy_((self.goal_orientation_terminal | (self.progress_buf >= self.max_episode_length)).long())
+        # Physical observations already describe this step. Refresh only the
+        # task state changed by reward accounting, without shifting history.
+        goal = task.observation(local[:, :7], self.object_reference_local)
+        self.obs_buf[:, self.obs_slices["orientation_goal"]] = goal
+        self.states_buf[:, self.state_slices["orientation_goal"]] = goal
+        self.extras.update(result["metrics"])
+        for name in ("progress_reward", "hold_reward", "success_bonus", "timeout_penalty"):
+            self.extras["goal_orientation/" + name] = result[name].mean()
+        self.extras["goal_orientation/position_error_m"] = torch.nan_to_num(position_error).mean()
+        self.extras["goal_orientation/position_penalty"] = torch.nan_to_num(position_penalty).mean()
+        self.extras["goal_orientation/drop_rate"] = dropped.float().mean()
+        self.extras["goal_orientation/nonfinite_rate"] = (~finite).float().mean()
+        self.extras["tactile/contact_fraction"] = self.tactile_contacts.mean()
+        done = self.reset_buf.bool()
+        if done.any():
+            self.extras["episode"] = {
+                "goal_orientation/success_rate": task.success[done].float().mean(),
+                "goal_orientation/final_error_deg": torch.rad2deg(result["target_error"][done]).mean(),
+                "goal_orientation/initial_error_deg": torch.rad2deg(task.initial_error[done]).mean(),
+                "goal_orientation/position_error_m": torch.nan_to_num(position_error[done]).mean(),
+                "goal_orientation/duration_seconds": (task.goal_age[done].float() * self.rotation_control_dt).mean(),
+                "goal_orientation/drop_rate": dropped[done].float().mean(),
+                "goal_orientation/timeout_rate": result["goal_timeout"][done].float().mean(),
             }
 
     @staticmethod
@@ -1121,7 +1451,58 @@ class RapidHandRotation(VecTask):
         self.extras["baoding/centroid_speed"] = torch.nan_to_num(centroid_speed).mean()
         self.extras["baoding/held_rate"] = held.float().mean()
 
-    def reset_idx(self, env_ids):
+    def _init_grasp_resets(self):
+        """Load verified static hand/object pairs; retain the nominal hold centre."""
+        self.grasp_reset_bank = None
+        self.grasp_reset_metadata = None
+        self.grasp_reset_ids = torch.full((self.num_envs,), -1, dtype=torch.long, device=self.device)
+        options = self.cfg["env"].get("graspReset", {})
+        mode = options.get("mode", "original")
+        if mode not in ("original", "bank"):
+            raise ValueError("graspReset.mode must be original or bank")
+        self.grasp_reset_probability = float(options.get("probability", 0.3))
+        if not math.isfinite(self.grasp_reset_probability) or not 0 <= self.grasp_reset_probability <= 1:
+            raise ValueError("graspReset.probability must be in [0,1]")
+        if mode == "original":
+            return
+        if self.num_objects != 1 or not (self.six_face_enabled or self.goal_orientation_enabled):
+            raise ValueError("Grasp bank resets require a single-object face or orientation goal task")
+        from isaacgymenvs.utils.grasp_state_bank import load_grasp_bank
+        path = self._asset_path(options.get("path", ""))
+        object_urdf = self.object_asset_root / ("urdf/objects/" + self.used_training_objects[0] + ".urdf")
+        mesh_name = ET.parse(str(object_urdf)).find(".//visual/geometry/mesh").get("filename")
+        arrays, metadata = load_grasp_bank(
+            path, expected_joint_names=self.dof_names,
+            expected_object_name=self.used_training_objects[0],
+            expected_mesh_sha256=hashlib.sha256((object_urdf.parent / mesh_name).read_bytes()).hexdigest(),
+            expected_physics={key: self.cfg["env"][key] for key in
+                ("objectMass", "friction", "stiffness", "damping", "objectAngularDamping")},
+            expected_object_scale=float(self.cfg["env"].get("objectScale", 1.0)),
+            expected_hand_urdf_sha256=hashlib.sha256(
+                (self.hand_asset_root / self.hand_asset_file).read_bytes()).hexdigest())
+        self.grasp_reset_bank = {key: torch.as_tensor(arrays[key], device=self.device,
+                                 dtype=torch.float32) for key in ("q", "targets", "pose_hand")}
+        bank = self.grasp_reset_bank
+        for key in ("q", "targets"):
+            if ((bank[key] < self.dof_lower_limits - 1e-5) |
+                    (bank[key] > self.dof_upper_limits + 1e-5)).any():
+                raise ValueError("Grasp bank {} exceeds joint limits".format(key))
+        centre = self.object_reference_local[0]
+        if not np.allclose(metadata["reference_center_hand"], self.cfg["env"]["objectPositionLocal"], atol=1e-6, rtol=0):
+            raise ValueError("Grasp bank nominal centre differs from this task")
+        radius = float(metadata["validation"]["max_center_distance_m"])
+        if (torch.linalg.vector_norm(bank["pose_hand"][:, :3] - centre, dim=-1) > radius + 1e-5).any():
+            raise ValueError("Grasp bank does not match this task's nominal object centre")
+        self.grasp_reset_metadata = dict(metadata, bank_path=str(path),
+            bank_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        print("Grasp resets: {} verified states, probability {:.2f}".format(len(arrays["q"]),
+                                                                         self.grasp_reset_probability))
+
+    def _reset_root_actor_ids(self, env_ids):
+        """Actors whose root states are reset together in one GPU setter."""
+        return self.object_indices[env_ids].to(dtype=torch.int32).flatten()
+
+    def reset_idx(self, env_ids, grasp_indices=None):
         env_ids = env_ids.to(device=self.device, dtype=torch.long)
         if env_ids.numel() == 0:
             return
@@ -1145,11 +1526,41 @@ class RapidHandRotation(VecTask):
             # A shared translation preserves the separation between the balls.
             offset_world = offset_world[:, None, :]
         object_states[..., :3] += offset_world
+        # During construction VecTask may reset before bank buffers exist.
+        bank = getattr(self, "grasp_reset_bank", None)
+        if hasattr(self, "grasp_reset_ids"):
+            self.grasp_reset_ids[env_ids] = -1
+        if grasp_indices is not None and bank is None:
+            raise ValueError("Explicit grasp indices require a loaded bank")
+        if bank is not None and (grasp_indices is not None or self.grasp_reset_probability > 0):
+            if grasp_indices is None:
+                selected = torch.rand(count, device=self.device) < self.grasp_reset_probability
+                indices = torch.randint(len(bank["q"]), (count,), device=self.device)
+            else:
+                indices = torch.as_tensor(grasp_indices, dtype=torch.long, device=self.device)
+                if indices.shape != env_ids.shape or (indices < 0).any() or (indices >= len(bank["q"])).any():
+                    raise ValueError("Invalid explicit grasp indices")
+                selected = torch.ones(count, dtype=torch.bool, device=self.device)
+            chosen_envs, chosen = env_ids[selected], indices[selected]
+            pose = bank["pose_hand"][chosen]
+            self.dof_pos[chosen_envs] = bank["q"][chosen]
+            self.prev_targets[chosen_envs] = bank["targets"][chosen]
+            self.cur_targets[chosen_envs] = bank["targets"][chosen]
+            object_states[selected, :3] = (self.hand_base_position[chosen_envs] +
+                quat_apply(self.hand_base_quat[chosen_envs], pose[:, :3]))
+            object_states[selected, 3:7] = quat_mul(self.hand_base_quat[chosen_envs], pose[:, 3:7])
+            self.grasp_reset_ids[chosen_envs] = chosen
         self.root_state_tensor[self.object_indices[env_ids]] = object_states
+        if getattr(self, "goal_pose_enabled", False):
+            self._goal_pose_roots_pending_reset = True
         if self.six_face_task is not None:
             local = self._object_states_in_hand_frame(self.root_state_tensor[self.object_indices])
             self.six_face_task.reset(env_ids, local[:, :7], self.six_face_camera_pose)
             self.six_face_terminal[env_ids] = False
+        if getattr(self, "goal_orientation_task", None) is not None:
+            local = self._object_states_in_hand_frame(self.root_state_tensor[self.object_indices])
+            self.goal_orientation_task.reset(env_ids, local[:, :7])
+            self.goal_orientation_terminal[env_ids] = False
         if self.num_objects == 2:
             self.previous_ball_vector[env_ids] = object_states[:, 1, :3] - object_states[:, 0, :3]
             self.orbit_angle_accumulator[env_ids] = 0
@@ -1161,10 +1572,10 @@ class RapidHandRotation(VecTask):
         if self.rotation_stall_enabled:
             self.rotation_step_angles[:, env_ids] = 0
             self.rotation_stalled[env_ids] = False
-        object_ids = self.object_indices[env_ids].to(dtype=torch.int32).flatten()
+        root_ids = self._reset_root_actor_ids(env_ids)
         hand_ids = self.hand_indices[env_ids].to(dtype=torch.int32)
         self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self.root_state_tensor),
-                                                    gymtorch.unwrap_tensor(object_ids), object_ids.numel())
+                                                    gymtorch.unwrap_tensor(root_ids), root_ids.numel())
         self.gym.set_dof_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self.dof_state_tensor),
                                              gymtorch.unwrap_tensor(hand_ids), hand_ids.numel())
         self.gym.set_dof_position_target_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self.cur_targets),
@@ -1178,6 +1589,11 @@ class RapidHandRotation(VecTask):
         self.randomize_buf[env_ids] = 0
         self.reset_buf[env_ids] = 0
         self.timeout_buf[env_ids] = 0
+        if getattr(self, "goal_interactive_enabled", False):
+            for env_id in env_ids.tolist():
+                self._goal_interactive_generation[env_id] = self._goal_interactive_generation.get(env_id, 0) + 1
+                self._goal_target_indices[env_id] = self._goal_target_indices.get(env_id, 0) + 1
+                self._goal_success_records.pop(env_id, None)
         if self.dataset_collector is not None:
             self.dataset_collector.on_reset(env_ids)
 
@@ -1256,8 +1672,13 @@ class RapidHandRotation(VecTask):
                 if collector is not None:
                     collector.close()
             finally:
-                if monitor is not None:
-                    monitor.close()
+                try:
+                    panel = getattr(self, "goal_pose_panel", None)
+                    if panel is not None:
+                        panel.close()
+                finally:
+                    if monitor is not None:
+                        monitor.close()
         finally:
             self.hand_camera = None
             try:

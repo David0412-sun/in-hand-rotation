@@ -1,0 +1,1338 @@
+{
+  "after": {
+    "collision_shapes": 21,
+    "fixed_joints": 0,
+    "links": 21,
+    "movable_joints": 20
+  },
+  "algorithm": "One inscribed low-vertex hull per retained link, from transformed original collision components",
+  "before": {
+    "collision_shapes": 41,
+    "fixed_joints": 20,
+    "links": 41,
+    "movable_joints": 20
+  },
+  "error_reference": "Convex hull of original components transformed into their parent link frame; not the nonconvex component union",
+  "independent_tactile_sensors": 0,
+  "links": [
+    {
+      "convex_hull_volume_ratio": 0.9931757880954302,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 12,
+      "max_inward_error_mm": 0.8659846838984682,
+      "max_outward_rounding_error_mm": 2.7755575615628914e-14,
+      "name": "BASE",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/BASE.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "0ea0c51796e0d05dd9c7a62634d36b90332e5e9fa7c8ddd68049c52496be0754",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 622,
+      "sources": [
+        {
+          "link": "BASE",
+          "mesh": "assets/rapidhand/meshes/visionhand/BASE.STL",
+          "sha256": "8621bcd5cd55bd6e5c95e8b5ce16105a05cf38b31c6d3818dbc217ecfadfd4d8",
+          "triangles": 39238
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.9832150686809413,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 3,
+      "max_inward_error_mm": 0.4934158034457036,
+      "max_outward_rounding_error_mm": 6.938893903907228e-15,
+      "name": "TMCPF",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/TMCPF.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "07f98f5aa33aa5a947deeb4e66b96eebf0c5998a2affeaeb47da16246b826411",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 540,
+      "sources": [
+        {
+          "link": "TMCPF",
+          "mesh": "assets/rapidhand/meshes/visionhand/TMCPF.STL",
+          "sha256": "69b95120ba0abb4c204629c4203da43b0403af9ebd1f57955dcd18bda3e33c34",
+          "triangles": 7303
+        }
+      ],
+      "triangles": 108,
+      "vertices": 56
+    },
+    {
+      "convex_hull_volume_ratio": 0.9786162729149638,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 6,
+      "max_inward_error_mm": 0.6019660907769327,
+      "max_outward_rounding_error_mm": 3.469446951953614e-15,
+      "name": "TMCPS",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/TMCPS.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "0601308726d877f4f9a6d0a020e38a03d1e4c1c2b565f5fc16d0d8a041d5255c",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 556,
+      "sources": [
+        {
+          "link": "TMCPS",
+          "mesh": "assets/rapidhand/meshes/visionhand/TMCPS.STL",
+          "sha256": "561a6881d252e19ea648a423ba090296abae0545ec7d11e7429858506bef7b8c",
+          "triangles": 9010
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.9836925711586395,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4992976979175315,
+      "max_outward_rounding_error_mm": 3.739463114160735e-07,
+      "name": "TPIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/TPIP.stl",
+      "sampled_gap_fill_distance_mm": 1.421819632480052,
+      "sha256": "2eeed15e98e9d33920d2e3e430dfb6f8d8cd16e7d02c0b3847310db0af5b540c",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 345,
+      "sources": [
+        {
+          "link": "TPIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/TPIP.STL",
+          "sha256": "5ba2595745b28821dd755f1ed98af300722984ae8f35a1800cc998a14462cbe7",
+          "triangles": 12312
+        },
+        {
+          "link": "TPIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/TPIP_TACTILE.STL",
+          "sha256": "87975ebf4c557f011f3859fee770d712bdb720a4a0757eef5eddb703f4b94ab2",
+          "triangles": 28
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61
+    },
+    {
+      "convex_hull_volume_ratio": 0.9844844408723546,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 4,
+      "max_inward_error_mm": 0.4933649584705459,
+      "max_outward_rounding_error_mm": 8.410093385591288e-07,
+      "name": "TDIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/TDIP.stl",
+      "sampled_gap_fill_distance_mm": 1.0844245950817666,
+      "sha256": "a9bba8701b871ba35b4d707e11b8af39d6efbbfbec5f231715ebb8c435e304c7",
+      "source_component_count": 4,
+      "source_convex_hull_vertices": 395,
+      "sources": [
+        {
+          "link": "TDIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/TDIP.STL",
+          "sha256": "bf99ed6de02c21d7ec4ebe4150a6cc67984e6b0a3dd379824f55f76e7d5ad4a0",
+          "triangles": 10520
+        },
+        {
+          "link": "TDIP_TACTILE_DOWN",
+          "mesh": "assets/rapidhand/meshes/visionhand/TDIP_TACTILE_DOWN.STL",
+          "sha256": "f84816bf08eb5446e745d0f3d6828c9fd918b7b0ee082224394f3ab8cb1e7fa2",
+          "triangles": 28
+        },
+        {
+          "link": "TDIP_TACTILE_UP",
+          "mesh": "assets/rapidhand/meshes/visionhand/TDIP_TACTILE_UP.STL",
+          "sha256": "f84816bf08eb5446e745d0f3d6828c9fd918b7b0ee082224394f3ab8cb1e7fa2",
+          "triangles": 28
+        },
+        {
+          "link": "TDIP_CAMERA",
+          "mesh": "assets/rapidhand/meshes/visionhand/TDIP_CAMERA.STL",
+          "sha256": "17bc4a6c969c5351ee83c972443d5abe9bd525cd986e6c5119f8af77168258b5",
+          "triangles": 130
+        }
+      ],
+      "triangles": 90,
+      "vertices": 47
+    },
+    {
+      "convex_hull_volume_ratio": 0.9331483769668091,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4594423556489074,
+      "max_outward_rounding_error_mm": 1.734723475976807e-15,
+      "name": "IMCPF",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/IMCPF.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "e6ce99986d9a9d8f5924d5bf5a0b5de7db7683471e20cb9ed5b8a3858e01eee1",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 180,
+      "sources": [
+        {
+          "link": "IMCPF",
+          "mesh": "assets/rapidhand/meshes/visionhand/IMCPF.STL",
+          "sha256": "c9637ac9185fc886d56173b84a8426c39f007ca29098b68d1ccd8bbf40cb8621",
+          "triangles": 3078
+        }
+      ],
+      "triangles": 66,
+      "vertices": 35
+    },
+    {
+      "convex_hull_volume_ratio": 0.9803310265859829,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 6,
+      "max_inward_error_mm": 0.4906131444558701,
+      "max_outward_rounding_error_mm": 1.049326042723564e-07,
+      "name": "IMCPS",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/IMCPS.stl",
+      "sampled_gap_fill_distance_mm": 0.6723364263095863,
+      "sha256": "d040cde566a1db01c2f9c255a8aadccc218b747397f436f5ae650cc32a2a7b81",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 290,
+      "sources": [
+        {
+          "link": "IMCPS",
+          "mesh": "assets/rapidhand/meshes/visionhand/IMCPS.STL",
+          "sha256": "5db763806eaefdc6267377a5b38208ff23121e1678ebe7afd518608dcafb3562",
+          "triangles": 12056
+        },
+        {
+          "link": "IMCPS_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/IMCPS_TACTILE.STL",
+          "sha256": "1f8d0de55754caee3dd87a222684358f712988449eeb3a36f40c257cc93f4270",
+          "triangles": 28
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62
+    },
+    {
+      "convex_hull_volume_ratio": 0.9840318962911729,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.5383624678930652,
+      "max_outward_rounding_error_mm": 6.938893903907228e-15,
+      "name": "IPIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/IPIP.stl",
+      "sampled_gap_fill_distance_mm": 1.5484574790604564,
+      "sha256": "896a1ab87546e18bfc4852e70fe1d456fa0528b0f1ede0d3e2d8e1e08ee68c55",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 371,
+      "sources": [
+        {
+          "link": "IPIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/IPIP.STL",
+          "sha256": "6e15ed0a251b4ccf07d9a6b3f6c8325511fb4d07707283abf97f4c1a7ed0f40f",
+          "triangles": 12476
+        },
+        {
+          "link": "IPIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/IPIP_TACTILE.STL",
+          "sha256": "72dd10feff870823ab6e069acf8047142ea2db577cd4c9e82c65a3b790fb7830",
+          "triangles": 28
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.979980158621696,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4944754321840271,
+      "max_outward_rounding_error_mm": 7.590571227122922e-07,
+      "name": "IDIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/IDIP.stl",
+      "sampled_gap_fill_distance_mm": 0.7028392206462608,
+      "sha256": "60dccec48f58edb08600aa358c36c08ab08797d62e887490b863babdc6755a6a",
+      "source_component_count": 3,
+      "source_convex_hull_vertices": 557,
+      "sources": [
+        {
+          "link": "IDIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/IDIP.STL",
+          "sha256": "553e98642c3b1d7cb5df274fe3eae3a476c41e44745e2e6b4ee3f48fce103c7b",
+          "triangles": 5548
+        },
+        {
+          "link": "IDIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/IDIP_TACTILE.STL",
+          "sha256": "183a9db42b504d67332c032a2ec99f94e63053184ed9190eda67a3734ae7cfb9",
+          "triangles": 28
+        },
+        {
+          "link": "IDIP_CAMERA",
+          "mesh": "assets/rapidhand/meshes/visionhand/IDIP_CAMERA.STL",
+          "sha256": "354158f194eb1924cb2daf511a8a3ac274595978fe4cd1f06c631b5f6e858d0b",
+          "triangles": 130
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61
+    },
+    {
+      "convex_hull_volume_ratio": 0.933148376966809,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4594423556489074,
+      "max_outward_rounding_error_mm": 1.734723475976807e-15,
+      "name": "MMCPF",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/MMCPF.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "b9a87e7c911862e2483f4dde89acf690bc4bb403387a4b94c6f61401e5d916bd",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 180,
+      "sources": [
+        {
+          "link": "MMCPF",
+          "mesh": "assets/rapidhand/meshes/visionhand/MMCPF.STL",
+          "sha256": "47c647091b9dfdc98735ce5092a961a5f77093bbfcdc250e7453b6e7e5620efd",
+          "triangles": 3078
+        }
+      ],
+      "triangles": 66,
+      "vertices": 35
+    },
+    {
+      "convex_hull_volume_ratio": 0.9803310265859829,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 6,
+      "max_inward_error_mm": 0.4906131444558701,
+      "max_outward_rounding_error_mm": 1.049326042723564e-07,
+      "name": "MMCPS",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/MMCPS.stl",
+      "sampled_gap_fill_distance_mm": 0.6723364263095863,
+      "sha256": "d040cde566a1db01c2f9c255a8aadccc218b747397f436f5ae650cc32a2a7b81",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 290,
+      "sources": [
+        {
+          "link": "MMCPS",
+          "mesh": "assets/rapidhand/meshes/visionhand/MMCPS.STL",
+          "sha256": "514c0be6d03120bf520fe8f224c168d806b478c3cd83d1f847299ca3bd079290",
+          "triangles": 12056
+        },
+        {
+          "link": "MMCPS_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/MMCPS_TACTILE.STL",
+          "sha256": "8ffe739b26527b94a17fc649ebf7c74c79eb2b031296bb4ff9ee273476eaf13d",
+          "triangles": 28
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62
+    },
+    {
+      "convex_hull_volume_ratio": 0.9840318962911729,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.5383624678930652,
+      "max_outward_rounding_error_mm": 6.938893903907228e-15,
+      "name": "MPIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/MPIP.stl",
+      "sampled_gap_fill_distance_mm": 1.5484574790604564,
+      "sha256": "896a1ab87546e18bfc4852e70fe1d456fa0528b0f1ede0d3e2d8e1e08ee68c55",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 371,
+      "sources": [
+        {
+          "link": "MPIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/MPIP.STL",
+          "sha256": "6e15ed0a251b4ccf07d9a6b3f6c8325511fb4d07707283abf97f4c1a7ed0f40f",
+          "triangles": 12476
+        },
+        {
+          "link": "MPIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/MPIP_TACTILE.STL",
+          "sha256": "3527e047efc1445ca9140d1229147bd1d0c8cd619b32e852bc7444d5bedb5e56",
+          "triangles": 28
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.9799801586216949,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4944754321840271,
+      "max_outward_rounding_error_mm": 7.590571227122922e-07,
+      "name": "MDIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/MDIP.stl",
+      "sampled_gap_fill_distance_mm": 0.7028392206462608,
+      "sha256": "55d5b483b03176c42f9c21779d2121e422da2f77de9f2c035812a8e60bce3980",
+      "source_component_count": 3,
+      "source_convex_hull_vertices": 557,
+      "sources": [
+        {
+          "link": "MDIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/MDIP.STL",
+          "sha256": "53da973dcbf78b146a618ac5738d5560deb57463a728a9043905771675734008",
+          "triangles": 5548
+        },
+        {
+          "link": "MDIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/MDIP_TACTILE.STL",
+          "sha256": "164386c6c55c94d66d2b30361b4fe426752f25823b31fefc59209da7657fb46e",
+          "triangles": 28
+        },
+        {
+          "link": "MDIP_CAMERA",
+          "mesh": "assets/rapidhand/meshes/visionhand/MDIP_CAMERA.STL",
+          "sha256": "bc63e613d5134ee168bc85959b120e9d4b187de4bee6854883f4c95484964342",
+          "triangles": 130
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61
+    },
+    {
+      "convex_hull_volume_ratio": 0.9331483769668091,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4594423556489074,
+      "max_outward_rounding_error_mm": 1.734723475976807e-15,
+      "name": "RMCPF",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/RMCPF.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "f54fca976a987ea42eae1fd57d233e940ac490225f6b17385eb278b98e865ffd",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 180,
+      "sources": [
+        {
+          "link": "RMCPF",
+          "mesh": "assets/rapidhand/meshes/visionhand/RMCPF.STL",
+          "sha256": "d2546522becc074b54902f82eb66727fbacf578709f49c5c9f2b4c8326c1400a",
+          "triangles": 3078
+        }
+      ],
+      "triangles": 66,
+      "vertices": 35
+    },
+    {
+      "convex_hull_volume_ratio": 0.9803310251910046,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 6,
+      "max_inward_error_mm": 0.49061314445589105,
+      "max_outward_rounding_error_mm": 1.0281196727301989e-07,
+      "name": "RMCPS",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/RMCPS.stl",
+      "sampled_gap_fill_distance_mm": 0.6723364263095863,
+      "sha256": "3aad2d84a408c63593b0608c83270d8bd1405611804eb0c2d0f2a60341cf00c0",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 290,
+      "sources": [
+        {
+          "link": "RMCPS",
+          "mesh": "assets/rapidhand/meshes/visionhand/RMCPS.STL",
+          "sha256": "65693b906aa53438154761bc3a6a7f8a36cb9a29c28ec776f7d0efeb01f1a842",
+          "triangles": 12056
+        },
+        {
+          "link": "RMCPS_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/RMCPS_TACTILE.STL",
+          "sha256": "07253e7f7f040d52e11e6248610a69d2053443d3b1e08441ebc0e96b88563d89",
+          "triangles": 28
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62
+    },
+    {
+      "convex_hull_volume_ratio": 0.9840318962911729,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.5383624678930652,
+      "max_outward_rounding_error_mm": 6.938893903907228e-15,
+      "name": "RPIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/RPIP.stl",
+      "sampled_gap_fill_distance_mm": 1.5484574790604564,
+      "sha256": "896a1ab87546e18bfc4852e70fe1d456fa0528b0f1ede0d3e2d8e1e08ee68c55",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 371,
+      "sources": [
+        {
+          "link": "RPIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/RPIP.STL",
+          "sha256": "6e15ed0a251b4ccf07d9a6b3f6c8325511fb4d07707283abf97f4c1a7ed0f40f",
+          "triangles": 12476
+        },
+        {
+          "link": "RPIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/RPIP_TACTILE.STL",
+          "sha256": "72dd10feff870823ab6e069acf8047142ea2db577cd4c9e82c65a3b790fb7830",
+          "triangles": 28
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.9799801586216972,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4944754321840271,
+      "max_outward_rounding_error_mm": 7.590571227122922e-07,
+      "name": "RDIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/RDIP.stl",
+      "sampled_gap_fill_distance_mm": 0.7028392206462608,
+      "sha256": "4e2d56758a066bb3014517c98eb6b2b07e857e416cc9a8f13fe49775e6a20a76",
+      "source_component_count": 3,
+      "source_convex_hull_vertices": 557,
+      "sources": [
+        {
+          "link": "RDIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/RDIP.STL",
+          "sha256": "58fb67d5290f30293658545dd27b8ccc4e304091625eee57d68f77c59c01299e",
+          "triangles": 5548
+        },
+        {
+          "link": "RDIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/RDIP_TACTILE.STL",
+          "sha256": "9f6dff4bff250b5c106b107e0ced8a4e209aeaf73a1cedbde05e748067542de5",
+          "triangles": 28
+        },
+        {
+          "link": "RDIP_CAMERA",
+          "mesh": "assets/rapidhand/meshes/visionhand/RDIP_CAMERA.STL",
+          "sha256": "5b53770ab0e397970bc458bc652b0c67c60a81713b338afa9eca7e2909212693",
+          "triangles": 130
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61
+    },
+    {
+      "convex_hull_volume_ratio": 0.9331483769668091,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4594423556489074,
+      "max_outward_rounding_error_mm": 1.734723475976807e-15,
+      "name": "LMCPF",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/LMCPF.stl",
+      "sampled_gap_fill_distance_mm": 0.0,
+      "sha256": "f54fca976a987ea42eae1fd57d233e940ac490225f6b17385eb278b98e865ffd",
+      "source_component_count": 1,
+      "source_convex_hull_vertices": 180,
+      "sources": [
+        {
+          "link": "LMCPF",
+          "mesh": "assets/rapidhand/meshes/visionhand/LMCPF.STL",
+          "sha256": "d9f2519370a39b2f83029fb2b1ed4cf62e4345586bc2bde094c8c65081d0167f",
+          "triangles": 3078
+        }
+      ],
+      "triangles": 66,
+      "vertices": 35
+    },
+    {
+      "convex_hull_volume_ratio": 0.9803310265859825,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 6,
+      "max_inward_error_mm": 0.4906131444558805,
+      "max_outward_rounding_error_mm": 1.049326042723564e-07,
+      "name": "LMCPS",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/LMCPS.stl",
+      "sampled_gap_fill_distance_mm": 0.6723364263095863,
+      "sha256": "579db255f411f68766881b5dfd758a5dab0c4ec27eee65a6dc1de20e84a86d44",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 290,
+      "sources": [
+        {
+          "link": "LMCPS",
+          "mesh": "assets/rapidhand/meshes/visionhand/LMCPS.STL",
+          "sha256": "da42b2a7596a5ef0cc84ea8aaa1ac6db985268dada076da1b801f6eb92324b0d",
+          "triangles": 12056
+        },
+        {
+          "link": "LMCPS_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/LMCPS_TACTILE.STL",
+          "sha256": "1cf71ae0e531a454bfdd586c7cbf67e02744e5d073e27487ded6a57a5681ebbe",
+          "triangles": 28
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62
+    },
+    {
+      "convex_hull_volume_ratio": 0.9840317367728432,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.5383624678930652,
+      "max_outward_rounding_error_mm": 6.938893903907228e-15,
+      "name": "LPIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/LPIP.stl",
+      "sampled_gap_fill_distance_mm": 1.5484574790604564,
+      "sha256": "483e09e8b4c4e21e6b2772a55e779c3ed83da1e8afef3914517b58fc7e21727e",
+      "source_component_count": 2,
+      "source_convex_hull_vertices": 371,
+      "sources": [
+        {
+          "link": "LPIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/LPIP.STL",
+          "sha256": "aa6aa4f87ec1c8dbc973dc12107781ce320081b02acc6b15ba7ede6a5baa6856",
+          "triangles": 12476
+        },
+        {
+          "link": "LPIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/LPIP_TACTILE.STL",
+          "sha256": "72dd10feff870823ab6e069acf8047142ea2db577cd4c9e82c65a3b790fb7830",
+          "triangles": 28
+        }
+      ],
+      "triangles": 124,
+      "vertices": 64
+    },
+    {
+      "convex_hull_volume_ratio": 0.979980158621696,
+      "gap_fill_is_sampled_not_a_global_bound": true,
+      "max_coplanar_polygon_vertices": 5,
+      "max_inward_error_mm": 0.4944754321840271,
+      "max_outward_rounding_error_mm": 7.590571227122922e-07,
+      "name": "LDIP",
+      "output_mesh": "assets/rapidhand/meshes/collision_merged/LDIP.stl",
+      "sampled_gap_fill_distance_mm": 0.7028392206462608,
+      "sha256": "f4104fe30e9626c9480734d9c7d85ff7498268ed31d5f372d00f423be1d5feb7",
+      "source_component_count": 3,
+      "source_convex_hull_vertices": 557,
+      "sources": [
+        {
+          "link": "LDIP",
+          "mesh": "assets/rapidhand/meshes/visionhand/LDIP.STL",
+          "sha256": "8d523c63e82304fcb5aa8f8c35e984a61fb2127bbc8fadf60822984414ca4a55",
+          "triangles": 5548
+        },
+        {
+          "link": "LDIP_TACTILE",
+          "mesh": "assets/rapidhand/meshes/visionhand/LDIP_TACTILE.STL",
+          "sha256": "5c2cef1c2532b65b118f83024a07c48d3b86fe4902b9dbda740a0013a4c9d764",
+          "triangles": 28
+        },
+        {
+          "link": "LDIP_CAMERA",
+          "mesh": "assets/rapidhand/meshes/visionhand/LDIP_CAMERA.STL",
+          "sha256": "72b0d3ee36804fd677c46e4c7637029a67d68e38b14a63cd852a1460e3bc7350",
+          "triangles": 130
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61
+    }
+  ],
+  "maximum_coplanar_polygon_vertices": 32,
+  "maximum_inward_error_mm": 1.0,
+  "maximum_vertices": 64,
+  "merged_frames": {
+    "IDIP_CAMERA": {
+      "kind": "camera",
+      "origin": {
+        "rpy": "-1.0472 0 -3.1416",
+        "xyz": "0 -0.0094581 0.043053"
+      },
+      "parent_link": "IDIP",
+      "removed_fixed_joint": "ID_C",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -3.6731895235879777e-06,
+          -6.3621868605127125e-06,
+          0.0
+        ],
+        [
+          7.346410206643587e-06,
+          -0.4999978792590533,
+          -0.8660266281601735,
+          -0.0094581
+        ],
+        [
+          -0.0,
+          -0.8660266281835431,
+          0.4999978792725457,
+          0.043053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "IDIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.014925 0.024096"
+      },
+      "parent_link": "IDIP",
+      "removed_fixed_joint": "ID_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.014925
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.024096
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "IMCPS_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.015 0.0445"
+      },
+      "parent_link": "IMCPS",
+      "removed_fixed_joint": "IS_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0445
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "IPIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "5E-05 -0.015 0.0391"
+      },
+      "parent_link": "IPIP",
+      "removed_fixed_joint": "IP_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          5e-05
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0391
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "LDIP_CAMERA": {
+      "kind": "camera",
+      "origin": {
+        "rpy": "-1.0472 0 -3.1416",
+        "xyz": "0 -0.0094581 0.043053"
+      },
+      "parent_link": "LDIP",
+      "removed_fixed_joint": "LD_C",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -3.6731895235879777e-06,
+          -6.3621868605127125e-06,
+          0.0
+        ],
+        [
+          7.346410206643587e-06,
+          -0.4999978792590533,
+          -0.8660266281601735,
+          -0.0094581
+        ],
+        [
+          -0.0,
+          -0.8660266281835431,
+          0.4999978792725457,
+          0.043053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "LDIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.014925 0.024096"
+      },
+      "parent_link": "LDIP",
+      "removed_fixed_joint": "LD_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.014925
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.024096
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "LMCPS_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.015 0.0445"
+      },
+      "parent_link": "LMCPS",
+      "removed_fixed_joint": "LS_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0445
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "LPIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 -3.1416",
+        "xyz": "5E-05 -0.015 0.0391"
+      },
+      "parent_link": "LPIP",
+      "removed_fixed_joint": "LP_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          2.6984871462320583e-11,
+          -7.346410206594026e-06,
+          5e-05
+        ],
+        [
+          7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0391
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "MDIP_CAMERA": {
+      "kind": "camera",
+      "origin": {
+        "rpy": "-1.0472 0 -3.1416",
+        "xyz": "0 -0.0094581 0.043053"
+      },
+      "parent_link": "MDIP",
+      "removed_fixed_joint": "MD_C",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -3.6731895235879777e-06,
+          -6.3621868605127125e-06,
+          0.0
+        ],
+        [
+          7.346410206643587e-06,
+          -0.4999978792590533,
+          -0.8660266281601735,
+          -0.0094581
+        ],
+        [
+          -0.0,
+          -0.8660266281835431,
+          0.4999978792725457,
+          0.043053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "MDIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.014925 0.024096"
+      },
+      "parent_link": "MDIP",
+      "removed_fixed_joint": "MD_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.014925
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.024096
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "MMCPS_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.015 0.0445"
+      },
+      "parent_link": "MMCPS",
+      "removed_fixed_joint": "MS_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0445
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "MPIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "5E-05 -0.015 0.0391"
+      },
+      "parent_link": "MPIP",
+      "removed_fixed_joint": "MP_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          5e-05
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0391
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "RDIP_CAMERA": {
+      "kind": "camera",
+      "origin": {
+        "rpy": "-1.0472 0 -3.1416",
+        "xyz": "0 -0.0094581 0.043053"
+      },
+      "parent_link": "RDIP",
+      "removed_fixed_joint": "RD_C",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -3.6731895235879777e-06,
+          -6.3621868605127125e-06,
+          0.0
+        ],
+        [
+          7.346410206643587e-06,
+          -0.4999978792590533,
+          -0.8660266281601735,
+          -0.0094581
+        ],
+        [
+          -0.0,
+          -0.8660266281835431,
+          0.4999978792725457,
+          0.043053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "RDIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.014925 0.024096"
+      },
+      "parent_link": "RDIP",
+      "removed_fixed_joint": "RD_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.014925
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.024096
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "RMCPS_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 -3.1416",
+        "xyz": "0 -0.015 0.0445"
+      },
+      "parent_link": "RMCPS",
+      "removed_fixed_joint": "RS_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          2.6984871462320583e-11,
+          -7.346410206594026e-06,
+          0.0
+        ],
+        [
+          7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0445
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "RPIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "5E-05 -0.015 0.0391"
+      },
+      "parent_link": "RPIP",
+      "removed_fixed_joint": "RP_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          5e-05
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.0391
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "TDIP_CAMERA": {
+      "kind": "camera",
+      "origin": {
+        "rpy": "-1.038 0 3.1416",
+        "xyz": "0.0001 -0.0092472 0.053682"
+      },
+      "parent_link": "TDIP",
+      "removed_fixed_joint": "TD_C",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          3.73156536873089e-06,
+          6.328124747756271e-06,
+          0.0001
+        ],
+        [
+          -7.346410206643587e-06,
+          -0.5079440520835092,
+          -0.861390062572709,
+          -0.0092472
+        ],
+        [
+          -0.0,
+          -0.8613900625959535,
+          0.507944052097216,
+          0.053682
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "TDIP_TACTILE_DOWN": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5616 0 -3.1416",
+        "xyz": "0.0001 -0.015137 0.0076551"
+      },
+      "parent_link": "TDIP",
+      "removed_fixed_joint": "TD_TD",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -6.755903674831658e-08,
+          -7.3460995569642745e-06,
+          0.0001
+        ],
+        [
+          7.346410206643587e-06,
+          -0.009196197169251151,
+          -0.9999577140577768,
+          -0.015137
+        ],
+        [
+          -0.0,
+          -0.9999577140847605,
+          0.009196197169499308,
+          0.0076551
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "TDIP_TACTILE_UP": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5616 0 3.1416",
+        "xyz": "0.0001 -0.014923 0.030998"
+      },
+      "parent_link": "TDIP",
+      "removed_fixed_joint": "TD_UP",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          6.755903674831658e-08,
+          7.3460995569642745e-06,
+          0.0001
+        ],
+        [
+          -7.346410206643587e-06,
+          -0.009196197169251151,
+          -0.9999577140577768,
+          -0.014923
+        ],
+        [
+          -0.0,
+          -0.9999577140847605,
+          0.009196197169499308,
+          0.030998
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "TPIP_TACTILE": {
+      "kind": "tactile",
+      "origin": {
+        "rpy": "-1.5708 0 3.1416",
+        "xyz": "0 -0.015 0.00745"
+      },
+      "parent_link": "TPIP",
+      "removed_fixed_joint": "TP_T",
+      "transform_parent_from_frame": [
+        [
+          -0.9999999999730151,
+          -2.6984871462320583e-11,
+          7.346410206594026e-06,
+          0.0
+        ],
+        [
+          -7.346410206643587e-06,
+          3.673205103247453e-06,
+          -0.9999999999662689,
+          -0.015
+        ],
+        [
+          -0.0,
+          -0.9999999999932537,
+          -3.673205103346574e-06,
+          0.00745
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "movable_joint_xml_identical": true,
+  "note": "The original runtime requires independent tactile/camera bodies; this standalone asset is not enabled by default.",
+  "output_collision_triangles": 2276,
+  "output_mass_kg": 4.7625906675663705,
+  "output_urdf": "assets/rapidhand/urdf/vision_hand_merged_collision.urdf",
+  "preferred_inward_error_mm": 0.5,
+  "source_collision_triangles": 212085,
+  "source_mass_kg": 4.76259066756637,
+  "source_sha256": "2086166e360ba9b971db1611bfdd8c030c288247bbfc234866a4b92d395bddc8",
+  "source_urdf": "assets/rapidhand/urdf/vision_hand.urdf",
+  "visual_count": 41
+}

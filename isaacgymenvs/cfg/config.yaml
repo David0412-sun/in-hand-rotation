@@ -36,6 +36,9 @@ num_subscenes: 4 # Splits the simulation into N physics scenes and runs each one
 test: False
 # used to set checkpoint path
 checkpoint: ''
+# Initialize policy/critic weights for a new training run. Mutually exclusive
+# with checkpoint (full resume); epochs/optimizers start from the new config.
+warm_start: ''
 # set to True to use multi-gpu horovod training
 multi_gpu: False
 
