@@ -7,3 +7,6 @@ __pycache__
 
 # Exported environments and distributable archives.
 /exports/
+
+# Local training checkpoints, logs and cleanup reports.
+/runs/
