@@ -8,6 +8,7 @@ from omegaconf import OmegaConf
 OBJECT_SETS = {
     "ball": ["ball"],
     "custom": ["box_50x50x50", "sphere_75mm"],
+    "earth": ["earth_75mm"],
     "cross": ["cross4_0", "cross4_1", "cross4_2", "cross4_3", "cross4_4"],
     "C": [
         "set_obj1_regular_block", "set_obj2_block", "set_obj3_block",
@@ -35,6 +36,13 @@ def select_objects(object_set, object_name=""):
     return list(objects)
 
 
+def validate_goal_objects(mode, objects):
+    if mode in ("six_faces", "face_twist") and objects != ["set_obj6_block_corner"]:
+        raise ValueError("{} requires the single set_obj6_block_corner object".format(mode))
+    if mode == "goal_orientation" and objects not in (["set_obj6_block_corner"], ["earth_75mm"]):
+        raise ValueError("goal_orientation requires a single set_obj6_block_corner or earth_75mm")
+
+
 def configure_output_directory(cfg, distillation=False):
     """Route by object and task objective, independently of experiment parameters."""
     env = cfg.task.env
@@ -52,8 +60,7 @@ def configure_output_directory(cfg, distillation=False):
         model_name = str(env.objSet)
     mode = env.get("rotationRewardMode", "")
     face_goals = mode in ("six_faces", "face_twist", "goal_orientation")
-    if face_goals and objects != ["set_obj6_block_corner"]:
-        raise ValueError("{} requires the single set_obj6_block_corner object".format(mode))
+    validate_goal_objects(mode, objects)
     task_dir = os.path.join(object_dir, mode.replace("_", "-") if face_goals else axis + "-axis")
 
     config = cfg.train.params.config

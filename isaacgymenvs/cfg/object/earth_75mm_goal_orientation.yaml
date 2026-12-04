@@ -1,0 +1,39 @@
+# @package _global_
+# State-based SO(3) teacher for a fixed-wrist earth-textured 75 mm ball.
+defaults:
+  - block_corner_75mm_goal_orientation
+  - _self_
+
+task:
+  # Preserve a graphics device for the shared texture even with all cameras disabled.
+  enableCameraSensors: True
+  object_texture:
+    enabled: True
+    require_binding: True
+    object_name: earth_75mm
+    atlas_file: urdf/objects/earth_75mm/earth.png
+    manifest_file: urdf/objects/earth_75mm/manifest.json
+  dataset:
+    output_dir: datasets/rapidhand/earth_75mm_goal_orientation
+  env:
+    objSet: earth
+    objectName: earth_75mm
+    objectScale: 1.0
+    goalOrientation:
+      curriculum_enabled: False
+    graspReset:
+      mode: original
+      path: ''
+      probability: 0.0
+
+train:
+  params:
+    config:
+      train_dir: runs/rapidhand/earth_75mm_goal_orientation
+      learning_rate: 0.00001
+      lr_schedule: null
+      save_best_after: 0
+      save_frequency: 100
+      central_value_config:
+        learning_rate: 0.00005
+        lr_schedule: null

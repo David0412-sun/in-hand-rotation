@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot name="earth_75mm">
+  <link name="earth">
+    <!-- Nominal solid sphere, using the project's 50 g single-sphere reference. -->
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.000028125" ixy="0" ixz="0"
+               iyy="0.000028125" iyz="0" izz="0.000028125"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="earth_75mm/earth.obj" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.0375"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

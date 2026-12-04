@@ -4,7 +4,7 @@ The actor observes four frames of [normalised q, normalised position targets,
 binary pad contacts, local spin axis], followed by each current 13-D object
 state in the hand base frame.  The central critic observes current
 [q, qdot, targets, actions, object state, local axis, peak pad force vectors].
-objSet selects one cross/C/custom object or two Baoding balls.
+objSet selects one cross/C/custom/earth object or two Baoding balls.
 """
 
 import json
@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 from isaacgymenvs.tasks.base.vec_task import VecTask
-from isaacgymenvs.utils.object_tasks import OBJECT_SETS, select_objects
+from isaacgymenvs.utils.object_tasks import OBJECT_SETS, select_objects, validate_goal_objects
 
 
 class RapidHandRotation(VecTask):
@@ -151,9 +151,14 @@ class RapidHandRotation(VecTask):
                 raise ValueError("Invalid goal pose Viewer configuration")
             print("Goal pose display: cyan dashed=target, amber solid=actual truth; "
                   "RGB arrows=X/Y/Z. Numerical poses use hand BASE and XYZW quaternions.")
-        if (self.six_face_enabled or self.goal_orientation_enabled) and (self.num_objects != 1 or
-                self.used_training_objects != ["set_obj6_block_corner"]):
-            raise ValueError("Face goals require the single set_obj6_block_corner object")
+        validate_goal_objects(self.rotation_reward_mode, self.used_training_objects)
+        texture_config = cfg.get("object_texture", {})
+        if texture_config.get("require_binding", False):
+            if (not texture_config.get("enabled") or
+                    self.used_training_objects != [texture_config.get("object_name")]):
+                raise ValueError("Required object texture must be enabled and match the single selected object")
+            if graphics_device_id < 0 or (headless and not cfg.get("enableCameraSensors", False)):
+                raise ValueError("Required object texture needs a graphics device in headless training")
         self.axis = str(env.get("axis", "z"))
         if self.axis not in ("x", "y", "z"):
             raise ValueError("axis must be x, y or z")
@@ -260,8 +265,8 @@ class RapidHandRotation(VecTask):
 
     def _configure_objects(self, env):
         self.object_set_id = str(env.get("objSet", "cross"))
-        if self.object_set_id not in ("cross", "C", "ball", "custom"):
-            raise ValueError("RapidHandRotation supports objSet=cross, C, ball or custom")
+        if self.object_set_id not in ("cross", "C", "ball", "custom", "earth"):
+            raise ValueError("RapidHandRotation supports objSet=cross, C, ball, custom or earth")
         if self.object_set_id == "ball" and str(env.get("axis", "z")) != "z":
             raise ValueError("The two-ball task currently supports axis=z only")
         self.used_training_objects = select_objects(self.object_set_id, env.get("objectName", ""))
@@ -523,6 +528,7 @@ class RapidHandRotation(VecTask):
             self.object_asset_dict[name] = asset
 
         texture_config = self.cfg.get("object_texture", {})
+        textured_actors = 0
         if (texture_config.get("enabled", False)
                 and texture_config.get("object_name", "set_obj6_block_corner") in self.used_training_objects
                 and self.graphics_device_id >= 0):
@@ -586,8 +592,8 @@ class RapidHandRotation(VecTask):
                 actor_name = "object" if self.num_objects == 1 else "object_{}".format(slot)
                 obj = self.gym.create_actor(env, self.object_asset_dict[name], object_pose, actor_name, index, 0)
                 self.gym.set_actor_scale(env, obj, scale)
-                if self.object_texture is not None:
-                    self.object_texture.apply(env, obj, name)
+                if self.object_texture is not None and self.object_texture.apply(env, obj, name):
+                    textured_actors += 1
                 if self.num_objects > 1 and (not self.headless or index in self.camera_env_ids):
                     color = (0.95, 0.95, 0.95) if slot == 0 else (1.0, 0.72, 0.10)
                     for body in range(self.gym.get_actor_rigid_body_count(env, obj)):
@@ -634,6 +640,13 @@ class RapidHandRotation(VecTask):
             # Append outside the aggregate, keeping the hand first in its env:
             # existing tactile/camera handles must retain their original offsets.
             self._create_black_ground(env, index)
+        if texture_config.get("require_binding", False):
+            expected = self.num_envs * self.num_objects
+            if self.object_texture is None or textured_actors != expected:
+                raise RuntimeError("Required object texture bound to {}/{} actors".format(textured_actors, expected))
+            print("Fixed object texture: {} sha256={} bound={}/{} graphics_device={}".format(
+                texture_config["object_name"], self.object_texture_metadata["texture_sha256"],
+                textured_actors, expected, self.graphics_device_id), flush=True)
         self.hand_indices = torch.tensor(hand_indices, device=self.device, dtype=torch.long)
         self.object_indices = torch.tensor(object_indices, device=self.device, dtype=torch.long)
         self.object_class_indices = torch.tensor(class_indices, device=self.device, dtype=torch.long)

@@ -330,6 +330,18 @@ class GoalIntegrationTests(unittest.TestCase):
         self.assertEqual(len(set(paths)), 3)
         self.assertTrue(paths[-1].endswith('set_obj6_block_corner/goal-orientation'))
 
+    def test_earth_accepts_orientation_only(self):
+        module = load_file('object_tasks_for_earth_integration', ROOT / 'isaacgymenvs/utils/object_tasks.py')
+        cfg = OmegaConf.create({'task': {'env': {'objSet': 'earth', 'objectName': 'earth_75mm',
+            'axis': 'z', 'rotationRewardMode': 'goal_orientation'}},
+            'train': {'params': {'config': {'train_dir': 'runs/isolated'}}}})
+        self.assertEqual(module.select_objects('custom'), ['box_50x50x50', 'sphere_75mm'])
+        self.assertTrue(module.configure_output_directory(cfg).endswith('earth_75mm/goal-orientation'))
+        for mode in ('six_faces', 'face_twist'):
+            cfg.task.env.rotationRewardMode = mode
+            with self.assertRaisesRegex(ValueError, 'set_obj6_block_corner'):
+                module.configure_output_directory(cfg)
+
 
 if __name__ == '__main__':
     unittest.main()
